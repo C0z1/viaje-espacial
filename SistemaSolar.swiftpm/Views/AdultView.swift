@@ -84,6 +84,7 @@ struct AdultArea: View {
         "Si saltaras en la Luna, ¿hasta dónde llegarías?",
         "¿Cuántas Tierras crees que caben en Júpiter?",
         "Esta noche, ¿buscamos la Luna o Venus en el cielo?",
+        "Cuando aquí es de noche, ¿dónde crees que es de día?",
     ]
 
     private static func readStamps() -> [Int] {
@@ -116,7 +117,7 @@ struct AdultArea: View {
             } header: {
                 Text("Ajustes")
             } footer: {
-                Text("La edad elige con qué tan difícil empiezan ¿Quién soy?, Memorama y ¿Quién es más grande?. La voz siempre suena: guía a quien todavía no lee.")
+                Text("La edad elige con qué tan difícil empiezan ¿Quién soy?, Memorama y ¿Quién es más grande? La voz siempre suena: guía a quien todavía no lee.")
             }
 
             Section("Para platicar después de jugar") {

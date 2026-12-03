@@ -6,7 +6,7 @@ enum Passport {
     /// Juegos que dan estampa, en el orden de Inicio. La clave también es el nombre del juego en `CelebrationView(game:)`.
     static let games: [(key: String, name: String)] = [
         ("ordenar", "Ordena"), ("quiz", "¿Quién soy?"), ("memorama", "Memorama"),
-        ("saltar", "¡A saltar!"), ("jupiter", "Tierras en Júpiter"), ("grande", "¿Quién es más grande?"),
+        ("saltar", "¡A saltar!"), ("jupiter", "Tierras en Júpiter"), ("grande", "¿Quién es más grande?"), ("dianoche", "Día y noche"),
     ]
 
     static func stampKey(_ game: String) -> String { "estampa-\(game)" }

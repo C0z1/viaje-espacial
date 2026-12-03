@@ -28,9 +28,9 @@ struct HomeView: View {
     }
 }
 
-/// Los 7 destinos de Inicio. Sin voz en el botón: cada pantalla dice su nombre al entrar.
+/// Los 8 destinos de Inicio. Sin voz en el botón: cada pantalla dice su nombre al entrar.
 private enum HomeGame: Int, CaseIterable, Identifiable {
-    case explore, order, quiz, memory, jump, jupiter, bigger
+    case explore, order, quiz, memory, jump, jupiter, bigger, dayNight
 
     var id: Int { rawValue }
 
@@ -43,6 +43,7 @@ private enum HomeGame: Int, CaseIterable, Identifiable {
         case .jump: return "¡A saltar!"
         case .jupiter: return "Tierras en Júpiter"
         case .bigger: return "¿Quién es más grande?"
+        case .dayNight: return "Día y noche"
         }
     }
 
@@ -55,6 +56,7 @@ private enum HomeGame: Int, CaseIterable, Identifiable {
         case .jump: return "boton-saltar"
         case .jupiter: return "boton-jupiter"
         case .bigger: return "boton-grande"
+        case .dayNight: return "boton-dianoche"
         }
     }
 
@@ -68,6 +70,7 @@ private enum HomeGame: Int, CaseIterable, Identifiable {
         case .jump: return "saltar"
         case .jupiter: return "jupiter"
         case .bigger: return "grande"
+        case .dayNight: return "dianoche"
         }
     }
 
@@ -80,6 +83,7 @@ private enum HomeGame: Int, CaseIterable, Identifiable {
         case .jump: return Theme.jump
         case .jupiter: return Theme.jupiter
         case .bigger: return Theme.mint
+        case .dayNight: return Theme.blush
         }
     }
 }
@@ -193,6 +197,7 @@ private struct GameDestination: View {
         case .jump: JumpView()
         case .jupiter: FillJupiterView()
         case .bigger: BiggerView()
+        case .dayNight: DayNightView()
         }
     }
 }
@@ -213,6 +218,7 @@ private struct GameIcon: View {
             case .jump: JumpIcon(s: size)
             case .jupiter: JupiterIcon(s: size)
             case .bigger: BiggerIcon(s: size)
+            case .dayNight: DayNightIcon(s: size)
             }
         }
         .frame(width: size, height: size)
@@ -339,6 +345,29 @@ private struct BiggerIcon: View {
                 .foregroundStyle(Theme.gold)
                 .shadow(color: Color.black.opacity(0.4), radius: 3)
                 .offset(x: -s * 0.18, y: -s * 0.12)
+        }
+    }
+}
+
+private struct DayNightIcon: View {
+    let s: CGFloat
+
+    var body: some View {
+        ZStack {
+            PlanetView(planet: Planet.all[2], size: s * 0.7)
+            // mitad de noche
+            Circle()
+                .fill(LinearGradient(colors: [Color.clear, Color.black.opacity(0.7)],
+                                     startPoint: UnitPoint(x: 0.45, y: 0.5), endPoint: UnitPoint(x: 0.75, y: 0.5)))
+                .frame(width: s * 0.7, height: s * 0.7)
+            Image(systemName: "sun.max.fill")
+                .font(.system(size: s * 0.3, weight: .bold))
+                .foregroundStyle(Theme.gold)
+                .offset(x: -s * 0.36, y: -s * 0.3)
+            Image(systemName: "moon.stars.fill")
+                .font(.system(size: s * 0.26, weight: .bold))
+                .foregroundStyle(Color.white)
+                .offset(x: s * 0.36, y: s * 0.3)
         }
     }
 }
