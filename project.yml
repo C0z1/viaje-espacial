@@ -9,14 +9,17 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: SistemaSolar.swiftpm
-        excludes:
-          - Package.swift
-          - ".swiftpm/**"
+      # Subcarpetas una por una: XcodeGen trata `*.swiftpm` como paquete y no compilaría las fuentes.
+      - SistemaSolar.swiftpm/App
+      - SistemaSolar.swiftpm/Models
+      - SistemaSolar.swiftpm/Views
+      - SistemaSolar.swiftpm/Theme
+      - SistemaSolar.swiftpm/Services
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: mx.c0z1.viajeespacial
-        PRODUCT_NAME: Viaje Espacial
+        PRODUCT_NAME: ViajeEspacial
+        INFOPLIST_KEY_CFBundleDisplayName: Viaje Espacial
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
