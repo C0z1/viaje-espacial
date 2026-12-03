@@ -94,7 +94,6 @@ struct DayNightView: View {
                     .foregroundStyle(Theme.game)
                     .padding(size * 0.03)
                     .background(Circle().fill(Color.white))
-                    .rotationEffect(.degrees(-90))  // el techo apunta hacia afuera de la Tierra
                     .offset(x: -size * 0.5)
             }
             .rotationEffect(.degrees(shownAngle))
