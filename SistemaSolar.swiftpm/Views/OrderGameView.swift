@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 // MARK: - Modelo del juego (sin UI, testeable)
@@ -73,7 +74,16 @@ struct OrderGameView: View {
     @State private var selected: Planet?
     @State private var pendingSlot: Int?
     @State private var shakes: [Int: Int] = [:]
+    @State private var popCount = 0
+    @State private var successCount = 0
+    @State private var missCount = 0
+    @State private var idle = IdleGuide()
+    @State private var handID = 0
+    @State private var showHand = false
     @Namespace private var flight
+    @Environment(\.dismiss) private var dismiss
+
+    private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private let cheers = ["¡Muy bien!", "¡Órale!", "¡Eso!", "¡Excelente!"]
     private let tryAgain = [
@@ -93,9 +103,24 @@ struct OrderGameView: View {
                     .transition(.opacity)
             }
         }
+        .overlayPreferenceValue(TargetsKey.self) { anchors in
+            GeometryReader { proxy in
+                ghostHand(anchors, in: proxy)
+            }
+            .allowsHitTesting(false)
+        }
+        .overlay(alignment: .topLeading) {
+            HomeButton { dismiss() }
+                .padding(16)
+        }
         .navigationTitle("Ordena los planetas")
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
+        .sensoryFeedback(.impact, trigger: popCount)
+        .sensoryFeedback(.success, trigger: successCount)
+        .sensoryFeedback(.warning, trigger: missCount)
+        .onReceive(ticker) { now in tick(now) }
         .onAppear {
+            idle.touched()
             Speaker.shared.say("¡A ordenar los planetas! Toca un planeta y luego su lugar, empezando por el Sol.")
         }
         .onDisappear { Speaker.shared.stop() }
@@ -154,6 +179,7 @@ struct OrderGameView: View {
         .accessibilityLabel(game.placed[number]?.name ?? "Hueco \(number)")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("hueco-\(number)")
+        .anchorPreference(key: TargetsKey.self, value: .bounds) { ["hueco-\(number)": $0] }
     }
 
     private func trayGrid(columns: Int, slot: CGFloat) -> some View {
@@ -183,6 +209,7 @@ struct OrderGameView: View {
             .accessibilityLabel(planet.name)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("bandeja-\(planet.id)")
+            .anchorPreference(key: TargetsKey.self, value: .bounds) { ["bandeja-\(planet.id)": $0] }
     }
 
     private var finishOverlay: some View {
@@ -207,25 +234,59 @@ struct OrderGameView: View {
         .accessibilityIdentifier("juego-terminado")
     }
 
+    /// Mano fantasma: del planeta elegido (o el siguiente desde el Sol) a su hueco.
+    @ViewBuilder
+    private func ghostHand(_ anchors: [String: Anchor<CGRect>], in proxy: GeometryProxy) -> some View {
+        if showHand, !game.isComplete,
+           let planet = selected ?? game.tray.min(by: { $0.id < $1.id }),
+           let from = anchors["bandeja-\(planet.id)"],
+           let to = anchors["hueco-\(planet.id)"] {
+            GhostHand(from: midpoint(proxy[from]), to: midpoint(proxy[to]))
+                .id(handID)
+        }
+    }
+
+    private func midpoint(_ rect: CGRect) -> CGPoint {
+        CGPoint(x: rect.midX, y: rect.midY)
+    }
+
     // MARK: Acciones
 
+    private func noteTouch() {
+        idle.touched()
+        showHand = false
+    }
+
+    private func tick(_ now: Date) {
+        guard !game.isComplete, idle.shouldRemind(at: now) else { return }
+        handID += 1  // id nuevo = la mano vuelve a empezar su demostración
+        showHand = true
+        Speaker.shared.say("Toca un planeta y luego su lugar. ¡Mira, así!")
+    }
+
     private func tapPlanet(_ planet: Planet) {
+        noteTouch()
         if let slot = pendingSlot {
             pendingSlot = nil
             tryPlace(planet, in: slot)
             return
         }
         selected = planet
-        Speaker.shared.say(planet.name)
+        Sounds.play(.pop)
+        popCount += 1
+        Speaker.shared.say(planet.name, as: planet)
     }
 
     private func tapSlot(_ number: Int) {
+        noteTouch()
         guard game.placed[number] == nil else { return }
         if let planet = selected {
             tryPlace(planet, in: number)
         } else {
             pendingSlot = (pendingSlot == number) ? nil : number
             if pendingSlot != nil {
+                Sounds.play(.pop)
+                popCount += 1
                 Speaker.shared.say("¿Qué planeta va aquí?")
             }
         }
@@ -237,14 +298,19 @@ struct OrderGameView: View {
         }
         if ok {
             selected = nil
+            successCount += 1
             if game.isComplete {
+                Sounds.play(.fanfare)
                 Speaker.shared.say("¡Lo lograste! Ordenaste todo el sistema solar")
             } else {
+                Sounds.play(.success)
                 let cheer = cheers.randomElement() ?? "¡Muy bien!"
                 Speaker.shared.say("\(cheer) \(planet.name) es el planeta \(slot)")
             }
         } else {
             selected = planet
+            Sounds.play(.boing)
+            missCount += 1
             withAnimation(.linear(duration: 0.4)) {
                 shakes[slot, default: 0] += 1
             }
@@ -253,6 +319,7 @@ struct OrderGameView: View {
     }
 
     private func playAgain() {
+        noteTouch()
         shakes = [:]  // fuera de withAnimation: si no, los huecos vibran al reiniciar
         withAnimation(.easeInOut) {
             game.reset()
@@ -270,6 +337,15 @@ private func chunks<T>(_ items: [T], _ size: Int) -> [[T]] {
 }
 
 // MARK: - Subvistas
+
+/// Posición de cada hueco y planeta de la bandeja, para la mano fantasma.
+private struct TargetsKey: PreferenceKey {
+    static var defaultValue: [String: Anchor<CGRect>] { [:] }
+
+    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
 
 private struct SlotView: View {
     let number: Int

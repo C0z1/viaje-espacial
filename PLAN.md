@@ -26,6 +26,8 @@ Sin assets externos ni dependencias: todo se dibuja con SwiftUI. Swift 5.9, iOS 
 - `struct PlanetView: View` — `init(planet: Planet, size: CGFloat)`; Saturno con anillos; carita amable opcional
 - `struct BigButtonStyle: ButtonStyle` — `init(color: Color)`
 - `struct CelebrationView: View` — `init()`; estrellas/confeti al aparecer, no bloquea toques (`allowsHitTesting(false)`)
+- `struct HomeButton: View` — `init(action: @escaping () -> Void)`; botón de casa de 72 pt, se activa manteniendo 0.6 s (o con la acción de accesibilidad); id `boton-casa`
+- `struct GhostHand: View` — `init(from: CGPoint, to: CGPoint)`; mano que demuestra tocar `from` y luego `to` (2 veces); ocupa su contenedor, no bloquea toques
 
 **Funcionalidad → `App/`, `Views/`, `Services/`**
 - `App/SistemaSolarApp.swift` (`@main`), `Views/HomeView.swift`, `Views/ExploreView.swift`,

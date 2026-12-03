@@ -35,6 +35,17 @@ struct StarfieldBackground: View {
         let speed: Double
     }
 
+    private static func drawStars(in context: inout GraphicsContext, size: CGSize, time t: Double) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        for star in stars {
+            let alpha = 0.3 + 0.7 * (0.5 + 0.5 * sin(t * star.speed + star.phase))
+            let r = star.radius
+            let rect = CGRect(x: star.x * w - r, y: star.y * h - r, width: r * 2, height: r * 2)
+            context.fill(Path(ellipseIn: rect), with: .color(Color.white.opacity(alpha)))
+        }
+    }
+
     private static let stars: [Star] = (0..<90).map { i in
         Star(
             x: Theme.noise(i * 5),
@@ -45,19 +56,22 @@ struct StarfieldBackground: View {
         )
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         ZStack {
             LinearGradient(colors: [Theme.night, Theme.nightLight], startPoint: .top, endPoint: .bottom)
-            TimelineView(.animation(minimumInterval: 1.0 / 20.0)) { timeline in
+            if reduceMotion {
+                // estrellas quietas: se dibujan una vez
                 Canvas { context, size in
-                    let t = timeline.date.timeIntervalSinceReferenceDate
-                    let w = Double(size.width)
-                    let h = Double(size.height)
-                    for star in StarfieldBackground.stars {
-                        let alpha = 0.3 + 0.7 * (0.5 + 0.5 * sin(t * star.speed + star.phase))
-                        let r = star.radius
-                        let rect = CGRect(x: star.x * w - r, y: star.y * h - r, width: r * 2, height: r * 2)
-                        context.fill(Path(ellipseIn: rect), with: .color(Color.white.opacity(alpha)))
+                    StarfieldBackground.drawStars(in: &context, size: size, time: 0)
+                }
+            } else {
+                // 10 fps basta para un titilar lento y ahorra batería
+                TimelineView(.animation(minimumInterval: 0.1)) { timeline in
+                    Canvas { context, size in
+                        StarfieldBackground.drawStars(in: &context, size: size,
+                                                      time: timeline.date.timeIntervalSinceReferenceDate)
                     }
                 }
             }

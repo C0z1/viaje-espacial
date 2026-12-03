@@ -6,6 +6,7 @@ struct SunView: View {
     let size: CGFloat
     @State private var pulse = false
     @State private var spin = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(size: CGFloat) {
         self.size = size
@@ -20,11 +21,11 @@ struct SunView: View {
                                      startRadius: size * 0.3,
                                      endRadius: size * 0.8))
                 .frame(width: size * 1.6, height: size * 1.6)
-                .scaleEffect(pulse ? 1.08 : 0.92)
-                .animation(.easeInOut(duration: 2).repeatForever(autoreverses: true), value: pulse)
+                .scaleEffect(reduceMotion ? 1.0 : (pulse ? 1.08 : 0.92))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 2).repeatForever(autoreverses: true), value: pulse)
             SunRays(size: size)
-                .rotationEffect(.degrees(spin ? 360 : 0))
-                .animation(.linear(duration: 40).repeatForever(autoreverses: false), value: spin)
+                .rotationEffect(.degrees(spin && !reduceMotion ? 360 : 0))
+                .animation(reduceMotion ? nil : .linear(duration: 40).repeatForever(autoreverses: false), value: spin)
             Circle()
                 .fill(RadialGradient(colors: [Color(red: 1.0, green: 0.93, blue: 0.6), Theme.gold, Color(red: 1.0, green: 0.6, blue: 0.2)],
                                      center: UnitPoint(x: 0.4, y: 0.35),
@@ -36,6 +37,7 @@ struct SunView: View {
         .frame(width: size, height: size)
         .onAppear {
             // animación acotada a cada modificador: withAnimation aquí arrastraba el push de NavigationStack
+            guard !reduceMotion else { return }
             pulse = true
             spin = true
         }
@@ -64,6 +66,7 @@ private struct SunRays: View {
 struct CelebrationView: View {
     @State private var burst = false
     @State private var fall = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init() {}
 
@@ -73,7 +76,7 @@ struct CelebrationView: View {
         GeometryReader { geo in
             ZStack {
                 ForEach(CelebrationView.pieces, id: \.id) { piece in
-                    ConfettiPieceView(piece: piece, burst: burst, fall: fall, area: geo.size)
+                    ConfettiPieceView(piece: piece, burst: burst, fall: fall, still: reduceMotion, area: geo.size)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
@@ -81,11 +84,21 @@ struct CelebrationView: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .onAppear {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.7)) {
-                burst = true
-            }
-            withAnimation(.easeIn(duration: 2.4).delay(0.8)) {
-                fall = true
+            if reduceMotion {
+                // sin vuelo: las piezas aparecen en su lugar y se desvanecen
+                withAnimation(.easeIn(duration: 0.3)) {
+                    burst = true
+                }
+                withAnimation(.easeOut(duration: 1.0).delay(1.5)) {
+                    fall = true
+                }
+            } else {
+                withAnimation(.spring(response: 0.7, dampingFraction: 0.7)) {
+                    burst = true
+                }
+                withAnimation(.easeIn(duration: 2.4).delay(0.8)) {
+                    fall = true
+                }
             }
         }
     }
@@ -118,20 +131,24 @@ fileprivate struct ConfettiPieceView: View {
     let piece: ConfettiPiece
     let burst: Bool
     let fall: Bool
+    let still: Bool   // Reducir movimiento: posición fija, solo cambia la opacidad
     let area: CGSize
 
     var body: some View {
         let reach = min(area.width, area.height) * piece.distance
-        let dx = burst ? CGFloat(cos(piece.angle)) * reach : 0
-        let dy = burst ? CGFloat(sin(piece.angle)) * reach : 0
+        let out = burst || still
+        let dx = out ? CGFloat(cos(piece.angle)) * reach : 0
+        let dy = out ? CGFloat(sin(piece.angle)) * reach : 0
+        let dropping = fall && !still
+        let shown = still ? (burst && !fall) : !fall
         shape
             .frame(width: piece.size, height: piece.kind == 1 ? piece.size * 0.5 : piece.size)
-            .rotationEffect(.degrees(burst ? piece.spin : 0))
-            .rotationEffect(.degrees(fall ? piece.spin : 0))
-            .scaleEffect(burst ? 1.0 : 0.1)
+            .rotationEffect(.degrees(out ? piece.spin : 0))
+            .rotationEffect(.degrees(dropping ? piece.spin : 0))
+            .scaleEffect(out ? 1.0 : 0.1)
             .offset(x: dx, y: dy)
-            .offset(y: fall ? area.height * 0.5 : 0)
-            .opacity(fall ? 0 : 1)
+            .offset(y: dropping ? area.height * 0.5 : 0)
+            .opacity(shown ? 1 : 0)
     }
 
     @ViewBuilder

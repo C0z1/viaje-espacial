@@ -5,6 +5,7 @@ struct SistemaSolarApp: App {
     init() {
         #if DEBUG
         OrderGame.selfCheck()
+        IdleGuide.selfCheck()
         #endif
     }
 

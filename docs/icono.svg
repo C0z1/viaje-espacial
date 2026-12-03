@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1A3E"/>
+      <stop offset="1" stop-color="#2D2B55"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0.55" stop-color="#FFD166" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFD166" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFEE99"/>
+      <stop offset="0.55" stop-color="#FFD166"/>
+      <stop offset="1" stop-color="#FF9933"/>
+    </radialGradient>
+    <radialGradient id="earth" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#4A90F2"/><stop offset="1" stop-color="#2A5FB0"/></radialGradient>
+    <radialGradient id="sat" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#F2DA9E"/><stop offset="1" stop-color="#CCAD73"/></radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- unas pocas estrellas grandes (se pierden a 60 px sin estorbar) -->
+  <g fill="#FFFFFF" opacity="0.8">
+    <circle cx="140" cy="150" r="9"/><circle cx="880" cy="120" r="7"/>
+    <circle cx="900" cy="560" r="8"/><circle cx="110" cy="620" r="7"/>
+    <circle cx="520" cy="80" r="6"/><circle cx="560" cy="960" r="7"/>
+  </g>
+
+  <!-- órbita -->
+  <ellipse cx="512" cy="530" rx="420" ry="330" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="10" stroke-dasharray="26 30" transform="rotate(-20 512 530)"/>
+
+  <!-- Sol -->
+  <circle cx="512" cy="512" r="360" fill="url(#halo)"/>
+  <g fill="#FFD166" transform="translate(512 512)">
+    <rect x="-26" y="-330" width="52" height="90" rx="26"/>
+    <rect x="-26" y="-330" width="52" height="90" rx="26" transform="rotate(45)"/>
+    <rect x="-26" y="-330" width="52" height="90" rx="26" transform="rotate(90)"/>
+    <rect x="-26" y="-330" width="52" height="90" rx="26" transform="rotate(135)"/>
+    <rect x="-26" y="-330" width="52" height="90" rx="26" transform="rotate(180)"/>
+    <rect x="-26" y="-330" width="52" height="90" rx="26" transform="rotate(225)"/>
+    <rect x="-26" y="-330" width="52" height="90" rx="26" transform="rotate(270)"/>
+    <rect x="-26" y="-330" width="52" height="90" rx="26" transform="rotate(315)"/>
+  </g>
+  <circle cx="512" cy="512" r="220" fill="url(#sun)" stroke="#E8892E" stroke-width="12"/>
+
+  <!-- carita kawaii: rasgos gruesos para que se lean en chico -->
+  <g transform="translate(512 512)">
+    <circle cx="-78" cy="-28" r="34" fill="#2A1A1A"/>
+    <circle cx="78" cy="-28" r="34" fill="#2A1A1A"/>
+    <circle cx="-90" cy="-42" r="12" fill="#FFFFFF"/>
+    <circle cx="66" cy="-42" r="12" fill="#FFFFFF"/>
+    <ellipse cx="-138" cy="44" rx="36" ry="22" fill="#FF8FAB" opacity="0.85"/>
+    <ellipse cx="138" cy="44" rx="36" ry="22" fill="#FF8FAB" opacity="0.85"/>
+    <path d="M-62 46 Q0 116 62 46" fill="none" stroke="#2A1A1A" stroke-width="22" stroke-linecap="round"/>
+  </g>
+
+  <!-- Tierra (abajo a la izquierda) -->
+  <g transform="translate(170 790)">
+    <circle r="92" fill="url(#earth)" stroke="#1E3F7A" stroke-width="10"/>
+    <ellipse cx="-28" cy="-26" rx="36" ry="24" fill="#4DBF66" transform="rotate(-25 -28 -26)"/>
+    <ellipse cx="34" cy="28" rx="24" ry="34" fill="#4DBF66"/>
+  </g>
+
+  <!-- Saturno (arriba a la derecha) -->
+  <g transform="translate(850 290) rotate(-18)">
+    <path d="M-135 0 A135 38 0 0 1 135 0" fill="none" stroke="#B8935A" stroke-width="22" stroke-linecap="round"/>
+    <circle r="78" fill="url(#sat)" stroke="#9C7A45" stroke-width="10"/>
+    <path d="M-135 0 A135 38 0 0 0 135 0" fill="none" stroke="#E0C27F" stroke-width="22" stroke-linecap="round"/>
+  </g>
+</svg>

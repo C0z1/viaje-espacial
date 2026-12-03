@@ -21,6 +21,15 @@ final class ViajeEspacialUITests: XCTestCase {
         target.tap()
     }
 
+    /// El botón de casa se activa manteniendo presionado (0.6 s) para evitar salidas por accidente.
+    private func goHome(file: StaticString = #filePath, line: UInt = #line) {
+        let casa = element("boton-casa")
+        XCTAssertTrue(casa.waitForExistence(timeout: 5), "No apareció boton-casa", file: file, line: line)
+        casa.press(forDuration: 0.8)
+        XCTAssertTrue(element("boton-explorar").waitForExistence(timeout: 5), file: file, line: line)
+        sleep(1)
+    }
+
     func test1_Explorar() {
         tap("boton-explorar")
         sleep(2)
@@ -29,7 +38,7 @@ final class ViajeEspacialUITests: XCTestCase {
         sleep(1)
 
         // El planeta se mueve: tocamos el centro de su posición actual sin exigir "hittable".
-        let tierra = element("planeta-3")
+        let tierra = element("planeta-8")
         XCTAssertTrue(tierra.waitForExistence(timeout: 5))
         tierra.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
 
@@ -41,6 +50,8 @@ final class ViajeEspacialUITests: XCTestCase {
         let cerrada = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: tarjeta)
         wait(for: [cerrada], timeout: 5)
         sleep(1)
+
+        goHome()
     }
 
     func test2_OrdenaLosPlanetas() {
@@ -68,5 +79,7 @@ final class ViajeEspacialUITests: XCTestCase {
         tap("boton-otra-vez")
         XCTAssertTrue(element("bandeja-1").waitForExistence(timeout: 5))
         sleep(1)
+
+        goHome()
     }
 }

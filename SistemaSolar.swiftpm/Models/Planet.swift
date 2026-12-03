@@ -8,16 +8,30 @@ struct Planet: Identifiable, Hashable {
     let accent: Color      // color secundario (bandas, manchas)
     let relativeSize: CGFloat  // 0.3...1.0, solo para dibujo (no a escala real)
     let hasRings: Bool
-    let fact: String       // una frase corta, para leerse en voz alta a niños de 5-10 años
+    // El orden de estos campos es el del init memberwise de `Planet.all`.
+    let voicePitch: Float  // 0.5...2.0 para AVSpeechUtterance (Mercurio agudo, Júpiter grave)
+    let voiceRate: Float   // multiplica la velocidad normal de la voz (Mercurio rápido, Júpiter lento)
+    let facts: [String]    // 3 frases cortas en primera persona, para leerse en voz alta a niños de 5-10 años
+
+    /// Compatibilidad con el contrato anterior.
+    var fact: String { facts[0] }
 
     static let all: [Planet] = [
-        Planet(id: 1, name: "Mercurio", color: Color(red: 0.62, green: 0.60, blue: 0.58), accent: Color(red: 0.45, green: 0.43, blue: 0.42), relativeSize: 0.38, hasRings: false, fact: "Soy Mercurio, el más cerquita del Sol. ¡Doy la vuelta al Sol súper rápido!"),
-        Planet(id: 2, name: "Venus", color: Color(red: 0.93, green: 0.80, blue: 0.50), accent: Color(red: 0.85, green: 0.65, blue: 0.35), relativeSize: 0.55, hasRings: false, fact: "Soy Venus, el planeta más caliente. ¡Mis nubes atrapan el calor!"),
-        Planet(id: 3, name: "Tierra", color: Color(red: 0.25, green: 0.55, blue: 0.95), accent: Color(red: 0.30, green: 0.75, blue: 0.40), relativeSize: 0.58, hasRings: false, fact: "Soy la Tierra, ¡tu casa! Soy el único planeta con agua para nadar y vida."),
-        Planet(id: 4, name: "Marte", color: Color(red: 0.88, green: 0.38, blue: 0.22), accent: Color(red: 0.65, green: 0.25, blue: 0.15), relativeSize: 0.45, hasRings: false, fact: "Soy Marte, el planeta rojo. ¡Tengo el volcán más grande de todos!"),
-        Planet(id: 5, name: "Júpiter", color: Color(red: 0.85, green: 0.68, blue: 0.50), accent: Color(red: 0.70, green: 0.45, blue: 0.30), relativeSize: 1.0, hasRings: false, fact: "Soy Júpiter, el más grande. ¡Dentro de mí caben más de mil Tierras!"),
-        Planet(id: 6, name: "Saturno", color: Color(red: 0.93, green: 0.83, blue: 0.58), accent: Color(red: 0.80, green: 0.68, blue: 0.45), relativeSize: 0.88, hasRings: true, fact: "Soy Saturno y tengo anillos hechos de hielo y rocas. ¡Qué bonitos!"),
-        Planet(id: 7, name: "Urano", color: Color(red: 0.55, green: 0.85, blue: 0.90), accent: Color(red: 0.45, green: 0.75, blue: 0.82), relativeSize: 0.70, hasRings: false, fact: "Soy Urano y giro acostado, ¡como una pelota rodando!"),
-        Planet(id: 8, name: "Neptuno", color: Color(red: 0.25, green: 0.40, blue: 0.90), accent: Color(red: 0.18, green: 0.28, blue: 0.70), relativeSize: 0.68, hasRings: false, fact: "Soy Neptuno, el más lejano. ¡Aquí soplan los vientos más fuertes!"),
+        Planet(id: 1, name: "Mercurio", color: Color(red: 0.62, green: 0.60, blue: 0.58), accent: Color(red: 0.45, green: 0.43, blue: 0.42), relativeSize: 0.38, hasRings: false, voicePitch: 1.5, voiceRate: 1.0,
+               facts: ["Soy Mercurio, el más cerquita del Sol. ¡Doy la vuelta al Sol súper rápido!", "Soy Mercurio, el planeta más pequeño. ¡Soy apenas un poquito más grande que la Luna!", "Soy Mercurio y casi no tengo aire. ¡De día hace muchísimo calor y de noche muchísimo frío!"]),
+        Planet(id: 2, name: "Venus", color: Color(red: 0.93, green: 0.80, blue: 0.50), accent: Color(red: 0.85, green: 0.65, blue: 0.35), relativeSize: 0.55, hasRings: false, voicePitch: 1.3, voiceRate: 0.9,
+               facts: ["Soy Venus, el planeta más caliente. ¡Mis nubes atrapan el calor!", "Soy Venus y giro al revés que casi todos los planetas. ¡Aquí el Sol sale por el oeste!", "Soy Venus, ¡casi del mismo tamaño que la Tierra! Por eso me dicen su gemela."]),
+        Planet(id: 3, name: "Tierra", color: Color(red: 0.25, green: 0.55, blue: 0.95), accent: Color(red: 0.30, green: 0.75, blue: 0.40), relativeSize: 0.58, hasRings: false, voicePitch: 1.1, voiceRate: 0.85,
+               facts: ["Soy la Tierra, ¡tu casa! Soy el único planeta con agua para nadar y vida.", "Soy la Tierra y tengo una Luna que me acompaña siempre.", "Soy la Tierra. ¡La mayor parte de mí está cubierta de océanos!"]),
+        Planet(id: 4, name: "Marte", color: Color(red: 0.88, green: 0.38, blue: 0.22), accent: Color(red: 0.65, green: 0.25, blue: 0.15), relativeSize: 0.45, hasRings: false, voicePitch: 1.2, voiceRate: 0.9,
+               facts: ["Soy Marte, el planeta rojo. ¡Tengo el volcán más grande de todos!", "Soy Marte y soy rojo porque mi suelo tiene óxido, ¡como un clavo viejo!", "Soy Marte y tengo dos lunas chiquitas: Fobos y Deimos."]),
+        Planet(id: 5, name: "Júpiter", color: Color(red: 0.85, green: 0.68, blue: 0.50), accent: Color(red: 0.70, green: 0.45, blue: 0.30), relativeSize: 1.0, hasRings: false, voicePitch: 0.7, voiceRate: 0.7,
+               facts: ["Soy Júpiter, el más grande. ¡Dentro de mí caben más de mil Tierras!", "Soy Júpiter y tengo la Gran Mancha Roja: ¡una tormenta más grande que la Tierra!", "Soy Júpiter y no tengo piso. ¡Estoy hecho de gas!"]),
+        Planet(id: 6, name: "Saturno", color: Color(red: 0.93, green: 0.83, blue: 0.58), accent: Color(red: 0.80, green: 0.68, blue: 0.45), relativeSize: 0.88, hasRings: true, voicePitch: 0.85, voiceRate: 0.78,
+               facts: ["Soy Saturno y tengo anillos hechos de hielo y rocas. ¡Qué bonitos!", "Soy Saturno y soy tan ligero que, en una tina gigante, ¡flotaría en el agua!", "Soy Saturno, el segundo planeta más grande, después de Júpiter."]),
+        Planet(id: 7, name: "Urano", color: Color(red: 0.55, green: 0.85, blue: 0.90), accent: Color(red: 0.45, green: 0.75, blue: 0.82), relativeSize: 0.70, hasRings: false, voicePitch: 1.0, voiceRate: 0.8,
+               facts: ["Soy Urano y giro acostado, ¡como una pelota rodando!", "Soy Urano y soy azul verdoso por un gas que se llama metano.", "Soy Urano, ¡el planeta más frío de todos! Brrr."]),
+        Planet(id: 8, name: "Neptuno", color: Color(red: 0.25, green: 0.40, blue: 0.90), accent: Color(red: 0.18, green: 0.28, blue: 0.70), relativeSize: 0.68, hasRings: false, voicePitch: 0.9, voiceRate: 0.75,
+               facts: ["Soy Neptuno, el más lejano. ¡Aquí soplan los vientos más fuertes!", "Soy Neptuno y tardo 165 años en dar una vuelta al Sol.", "Soy Neptuno y estoy tan lejos que necesitas un telescopio para verme."]),
     ]
 }
