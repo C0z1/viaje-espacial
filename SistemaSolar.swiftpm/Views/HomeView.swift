@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 struct HomeView: View {
     @State private var greeted = false
+    @State private var showAdults = false
 
     var body: some View {
         NavigationStack {
@@ -12,19 +13,24 @@ struct HomeView: View {
                     HomeContent(area: geo.size)
                 }
                 FloatingAstronaut()
+                AdultsGear { showAdults = true }
             }
+            .sheet(isPresented: $showAdults) { AdultGate() }
             .onAppear {
                 guard !greeted else { return }
                 greeted = true
                 Speaker.shared.say("¡Hola, astronauta! ¿A dónde vamos hoy?")
+                if UserDefaults.standard.object(forKey: Passport.suitKey) == nil {
+                    Speaker.shared.queue("Toca a tu astronauta para cambiarle el traje.")
+                }
             }
         }
     }
 }
 
-/// Los 6 destinos de Inicio. Sin voz en el botón: cada pantalla dice su nombre al entrar.
+/// Los 7 destinos de Inicio. Sin voz en el botón: cada pantalla dice su nombre al entrar.
 private enum HomeGame: Int, CaseIterable, Identifiable {
-    case explore, order, quiz, memory, jump, jupiter
+    case explore, order, quiz, memory, jump, jupiter, bigger
 
     var id: Int { rawValue }
 
@@ -36,6 +42,7 @@ private enum HomeGame: Int, CaseIterable, Identifiable {
         case .memory: return "Memorama"
         case .jump: return "¡A saltar!"
         case .jupiter: return "Tierras en Júpiter"
+        case .bigger: return "¿Quién es más grande?"
         }
     }
 
@@ -47,6 +54,20 @@ private enum HomeGame: Int, CaseIterable, Identifiable {
         case .memory: return "boton-memorama"
         case .jump: return "boton-saltar"
         case .jupiter: return "boton-jupiter"
+        case .bigger: return "boton-grande"
+        }
+    }
+
+    /// Clave de estampa en `Passport` (Explorar no da estampa: no tiene final).
+    var stampKey: String? {
+        switch self {
+        case .explore: return nil
+        case .order: return "ordenar"
+        case .quiz: return "quiz"
+        case .memory: return "memorama"
+        case .jump: return "saltar"
+        case .jupiter: return "jupiter"
+        case .bigger: return "grande"
         }
     }
 
@@ -58,6 +79,7 @@ private enum HomeGame: Int, CaseIterable, Identifiable {
         case .memory: return Theme.memory
         case .jump: return Theme.jump
         case .jupiter: return Theme.jupiter
+        case .bigger: return Theme.mint
         }
     }
 }
@@ -70,7 +92,7 @@ private struct HomeContent: View {
 
     var body: some View {
         let columns = area.width > area.height ? 3 : 2
-        let rows = HomeGame.allCases.count / columns
+        let rows = (HomeGame.allCases.count + columns - 1) / columns
         let byWidth = (area.width - 48 - spacing * CGFloat(columns - 1)) / CGFloat(columns)
         let byHeight = (area.height - headerHeight - 80 - spacing * CGFloat(rows - 1)) / CGFloat(rows)
         // en iPad cabe sin scroll; en iPhone el mínimo de 130 obliga a desplazar
@@ -108,6 +130,13 @@ private struct HomeHeader: View {
 private struct GameLink: View {
     let game: HomeGame
     let tile: CGFloat
+    @AppStorage private var stamps: Int
+
+    init(game: HomeGame, tile: CGFloat) {
+        self.game = game
+        self.tile = tile
+        _stamps = AppStorage(wrappedValue: 0, Passport.stampKey(game.stampKey ?? "ninguno"))
+    }
 
     var body: some View {
         NavigationLink {
@@ -125,7 +154,30 @@ private struct GameLink: View {
             .frame(width: tile - 64, height: tile - 36)
         }
         .buttonStyle(BigButtonStyle(color: game.color))
+        .overlay(alignment: .topTrailing) {
+            if stamps > 0 { StampBadge(count: stamps).offset(x: 10, y: -10) }
+        }
         .accessibilityIdentifier(game.identifier)
+    }
+}
+
+/// Estampa ganada: estrella dorada con cuántas veces terminó el juego.
+private struct StampBadge: View {
+    let count: Int
+
+    var body: some View {
+        ZStack {
+            Image(systemName: "star.fill")
+                .font(.system(size: 54))
+                .foregroundStyle(Theme.gold)
+                .shadow(color: Color.black.opacity(0.35), radius: 3, x: 0, y: 2)
+            Text("\(min(count, 99))")
+                .font(Theme.title(18))
+                .foregroundStyle(Theme.night)
+                .offset(y: 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -140,6 +192,7 @@ private struct GameDestination: View {
         case .memory: MemoryView()
         case .jump: JumpView()
         case .jupiter: FillJupiterView()
+        case .bigger: BiggerView()
         }
     }
 }
@@ -159,6 +212,7 @@ private struct GameIcon: View {
             case .memory: MemoryIcon(s: size)
             case .jump: JumpIcon(s: size)
             case .jupiter: JupiterIcon(s: size)
+            case .bigger: BiggerIcon(s: size)
             }
         }
         .frame(width: size, height: size)
@@ -271,25 +325,81 @@ private struct JupiterIcon: View {
     }
 }
 
-// MARK: - Astronauta que flota en la esquina
+private struct BiggerIcon: View {
+    let s: CGFloat
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: s * 0.04) {
+            PlanetView(planet: Planet.all[3], size: s * 0.22)
+            PlanetView(planet: Planet.all[4], size: s * 0.72)
+        }
+        .overlay(alignment: .topTrailing) {
+            Image(systemName: "crown.fill")
+                .font(.system(size: s * 0.24, weight: .bold))
+                .foregroundStyle(Theme.gold)
+                .shadow(color: Color.black.opacity(0.4), radius: 3)
+                .offset(x: -s * 0.18, y: -s * 0.12)
+        }
+    }
+}
+
+// MARK: - Astronauta del niño (tocarlo cambia el color del traje)
 
 private struct FloatingAstronaut: View {
     @State private var up = false
+    @State private var changes = 0
+    @AppStorage(Passport.suitKey) private var suit = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let phrases = ["¡Traje nuevo!", "¡Qué bonito color!", "¡Me encanta!", "¡Listo para despegar!"]
 
     var body: some View {
         // arriba a la derecha: junto al título hay espacio libre y no tapa los botones
-        AstronautView(size: 100, suit: Theme.game)
+        AstronautView(size: 100, suit: Passport.suit(suit))
             .rotationEffect(.degrees(reduceMotion ? 8 : (up ? 4 : 12)))
             .offset(y: reduceMotion ? 0 : (up ? -8 : 8))
             .animation(reduceMotion ? nil : .easeInOut(duration: 3).repeatForever(autoreverses: true), value: up)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                suit = (suit + 1) % Passport.suits.count
+                changes += 1
+                Sounds.play(.pop)
+                Speaker.shared.say(Self.phrases.randomElement() ?? "¡Traje nuevo!")
+            }
+            .sensoryFeedback(.impact, trigger: changes)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Tu astronauta")
+            .accessibilityHint("Toca para cambiar el color del traje")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("astronauta")
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .padding(16)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
             .onAppear {
                 guard !reduceMotion else { return }
                 up = true
             }
+    }
+}
+
+// MARK: - Engrane para adultos (mantener 2 s; un niño no lo abre por accidente)
+
+private struct AdultsGear: View {
+    let action: () -> Void
+
+    var body: some View {
+        Image(systemName: "gearshape.fill")
+            .font(.system(size: 26))
+            .foregroundStyle(Color.white.opacity(0.35))
+            .frame(width: 56, height: 56)
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: 2, perform: action)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Adultos")
+            .accessibilityHint("Mantén presionado dos segundos")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("boton-adultos")
+            .accessibilityAction { action() }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            .padding(12)
     }
 }

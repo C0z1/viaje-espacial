@@ -130,7 +130,7 @@ struct FillJupiterView: View {
 
     private var finishOverlay: some View {
         ZStack {
-            CelebrationView()
+            CelebrationView(game: "jupiter")
             VStack {
                 Spacer()
                 Button {

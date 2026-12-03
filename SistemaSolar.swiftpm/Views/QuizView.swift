@@ -6,7 +6,7 @@ import SwiftUI
 struct QuizView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var game = QuizGame()
+    @State private var game = QuizGame(startOptions: Passport.age == 2 ? 3 : 2)
     @State private var revealed = false
     @State private var wrongID: Int?
     @State private var successCount = 0
@@ -231,7 +231,7 @@ private struct QuizFinish: View {
 
     var body: some View {
         ZStack {
-            CelebrationView()
+            CelebrationView(game: "quiz")
             VStack {
                 Spacer()
                 Button(action: onAgain) {

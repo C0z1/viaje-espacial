@@ -50,7 +50,7 @@ jobs:
           sleep 15; xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/capturas/1-inicio.png"
           sleep 5
           ps -p "$PID" > /dev/null || { echo "::error::La app se cerró al abrir"; exit 1; }
-          for P in explorar ordenar quiz memorama saltar jupiter; do
+          for P in explorar ordenar quiz memorama saltar jupiter grande adultos; do
             xcrun simctl terminate "$UDID" "$BUNDLE" || true
             PID=$(xcrun simctl launch "$UDID" "$BUNDLE" -pantalla "$P" | awk '{print $NF}')
             sleep 10; xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/capturas/2-$P.png"

@@ -234,7 +234,7 @@ struct OrderGameView: View {
 
     private var finishOverlay: some View {
         ZStack {
-            CelebrationView()
+            CelebrationView(game: "ordenar")
             VStack {
                 Spacer()
                 Button {

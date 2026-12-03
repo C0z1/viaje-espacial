@@ -10,13 +10,14 @@ struct SistemaSolarApp: App {
         MemoryGame.selfCheck()
         JumpGame.selfCheck()
         FillJupiterGame.selfCheck()
+        BiggerGame.selfCheck()
         #endif
     }
 
     var body: some Scene {
         WindowGroup {
             Group {
-                // Solo para capturas en CI: `simctl launch ... -pantalla explorar|ordenar|quiz|memorama|saltar|jupiter`.
+                // Solo para capturas en CI: `simctl launch ... -pantalla explorar|ordenar|quiz|memorama|saltar|jupiter|grande|adultos`.
                 switch UserDefaults.standard.string(forKey: "pantalla") {
                 case "explorar": NavigationStack { ExploreView() }
                 case "ordenar": NavigationStack { OrderGameView() }
@@ -24,6 +25,8 @@ struct SistemaSolarApp: App {
                 case "memorama": NavigationStack { MemoryView() }
                 case "saltar": NavigationStack { JumpView() }
                 case "jupiter": NavigationStack { FillJupiterView() }
+                case "grande": NavigationStack { BiggerView() }
+                case "adultos": NavigationStack { AdultArea() }
                 default: HomeView()
                 }
             }

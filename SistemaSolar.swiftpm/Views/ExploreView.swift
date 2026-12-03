@@ -89,6 +89,7 @@ struct ExploreView: View {
         noteTouch()
         Sounds.play(.pop)
         popCount += 1
+        Passport.visit(planet)
         if lastTappedID == planet.id {
             tapStreak += 1
         } else {

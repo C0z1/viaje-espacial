@@ -153,7 +153,7 @@ struct JumpView: View {
                 .fixedSize()
                 .position(x: 90, y: markY - 26)
             }
-            AstronautView(size: astronaut, suit: Color.white)
+            AstronautView(size: astronaut, suit: Passport.suit(UserDefaults.standard.integer(forKey: Passport.suitKey)))
                 .position(x: size.width / 2, y: standY - lift)
             if !world.hasGround {
                 JumpClouds(color: world.ground, width: size.width, height: groundHeight)
@@ -190,7 +190,7 @@ struct JumpView: View {
 
     private var finishOverlay: some View {
         ZStack {
-            CelebrationView()
+            CelebrationView(game: "saltar")
             VStack {
                 Spacer()
                 Button {

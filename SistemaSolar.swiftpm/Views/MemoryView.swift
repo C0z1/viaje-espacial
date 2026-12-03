@@ -1,12 +1,12 @@
 import Combine
 import SwiftUI
 
-/// Memorama: primera ronda con 3 parejas (fácil); con "¡Otra vez!" sube a 4 parejas.
+/// Memorama: empieza con 3 parejas (4 para 9–10 años); cada "¡Otra vez!" suma una pareja hasta 6.
 @MainActor
 struct MemoryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var game = MemoryGame(pairs: MemoryGame.easyPairs)
+    @State private var game = MemoryGame(pairs: Passport.age == 2 ? MemoryGame.normalPairs : MemoryGame.easyPairs)
     @State private var popCount = 0
     @State private var successCount = 0
     @State private var idle = IdleGuide()
@@ -45,7 +45,7 @@ struct MemoryView: View {
 
     // MARK: Tablero
 
-    /// Siempre 2 filas: 3 columnas (fácil) o 4 (normal).
+    /// Siempre 2 filas: de 3 a 6 columnas según las parejas.
     private func board(size: CGSize) -> some View {
         let columns = max(1, game.cards.count / 2)
         let byWidth = (size.width - 40 - CGFloat(columns - 1) * 16) / CGFloat(columns)
@@ -138,10 +138,11 @@ struct MemoryView: View {
 
     private func playAgain() {
         noteTouch()
+        let more = game.pairs < MemoryGame.maxPairs
         withAnimation(.easeInOut) {
-            game.reset(pairs: MemoryGame.normalPairs)
+            game.reset(pairs: min(game.pairs + 1, MemoryGame.maxPairs))
         }
-        Speaker.shared.say("¡Ahora con más cartas!")
+        Speaker.shared.say(more ? "¡Ahora con más cartas!" : "¡Vamos otra vez!")
     }
 }
 
@@ -193,7 +194,7 @@ private struct MemoryFinish: View {
 
     var body: some View {
         ZStack {
-            CelebrationView()
+            CelebrationView(game: "memorama")
             VStack {
                 Spacer()
                 Button(action: onAgain) {

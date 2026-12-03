@@ -64,11 +64,17 @@ private struct SunRays: View {
 // MARK: - Celebración
 
 struct CelebrationView: View {
+    /// Clave del juego en `Passport.games`: al aparecer, el niño gana una estampa.
+    let game: String?
     @State private var burst = false
     @State private var fall = false
+    @State private var stamped = false
+    @AppStorage(Passport.suitKey) private var suit = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init() {}
+    init(game: String? = nil) {
+        self.game = game
+    }
 
     private static let pieces: [ConfettiPiece] = (0..<70).map { ConfettiPiece(index: $0) }
 
@@ -82,8 +88,28 @@ struct CelebrationView: View {
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .ignoresSafeArea()
+        .overlay {
+            // el astronauta del niño festeja con su estampa
+            ZStack(alignment: .topTrailing) {
+                AstronautView(size: 170, suit: Passport.suit(suit))
+                    .rotationEffect(.degrees(burst && !reduceMotion ? -8 : 0))
+                if game != nil {
+                    Image(systemName: "star.circle.fill")
+                        .font(.system(size: 64))
+                        .foregroundStyle(Theme.gold, Theme.night)
+                        .scaleEffect(burst ? 1 : 0.2)
+                        .offset(x: 20, y: -10)
+                }
+            }
+            .offset(y: -60)
+            .accessibilityHidden(true)
+        }
         .allowsHitTesting(false)
         .onAppear {
+            if let game, !stamped {
+                stamped = true
+                Passport.stamp(game)
+            }
             if reduceMotion {
                 // sin vuelo: las piezas aparecen en su lugar y se desvanecen
                 withAnimation(.easeIn(duration: 0.3)) {

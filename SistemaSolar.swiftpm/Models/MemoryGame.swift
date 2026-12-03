@@ -15,6 +15,7 @@ struct MemoryGame {
 
     static let easyPairs = 3
     static let normalPairs = 4
+    static let maxPairs = 6
 
     private(set) var cards: [Card] = []
     private(set) var firstPick: Int?

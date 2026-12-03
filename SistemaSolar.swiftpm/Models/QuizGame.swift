@@ -1,7 +1,7 @@
 import Foundation
 
 /// "¿Quién soy?": un planeta da una pista sin decir su nombre y el niño elige entre 2 o 3 planetas.
-/// Ronda de 5 preguntas; empieza con 2 opciones y sube a 3 tras 3 aciertos seguidos.
+/// Ronda de 5 preguntas; empieza con 2 opciones (3 si el niño es grande) y sube a 3 tras 3 aciertos seguidos.
 struct QuizGame {
     static let roundLength = 5
     static let streakToLevelUp = 3
@@ -13,8 +13,11 @@ struct QuizGame {
     private(set) var streak = 0
     private(set) var optionCount = 2
     private var used: Set<Int> = []
+    private let startOptions: Int
 
-    init() {
+    /// `startOptions`: 2 para 5–8 años, 3 para 9–10 (ver `Passport.age`).
+    init(startOptions: Int = 2) {
+        self.startOptions = min(3, max(2, startOptions))
         reset()
     }
 
@@ -49,7 +52,7 @@ struct QuizGame {
     mutating func reset() {
         solved = 0
         streak = 0
-        optionCount = 2
+        optionCount = startOptions
         used = []
         nextQuestion()
     }
@@ -72,6 +75,8 @@ struct QuizGame {
         assert(game.choose(game.target) == false)  // terminado: ya no cuenta
         game.reset()
         assert(!game.isComplete && game.optionCount == 2 && game.solved == 0)
+        let big = QuizGame(startOptions: 3)
+        assert(big.optionCount == 3 && big.options.count == 3)
         for planet in Planet.all {
             assert(planet.clues.count >= 2)
             assert(planet.clues.allSatisfy { !$0.contains(planet.name) })
