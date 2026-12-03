@@ -40,7 +40,7 @@ jobs:
           xcodebuild test-without-building -project ViajeEspacial.xcodeproj -scheme ViajeEspacial -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/r.xcresult" 2>&1 | tee "$RUNNER_TEMP/t.log" | grep -E "Test Case|error|passed|failed" || STATUS=$?
           kill -INT $REC; wait $REC || true
           grep -E "error:|failed" "$RUNNER_TEMP/t.log" | head -20 | sed 's/^/::error::/' || true
-          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/t.log"
+          grep -qE "TEST (EXECUTE )?SUCCEEDED" "$RUNNER_TEMP/t.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

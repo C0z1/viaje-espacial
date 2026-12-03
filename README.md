@@ -41,9 +41,9 @@
 
 ## Pruébalo
 
-1. **En el navegador, sin instalar nada:** la app corre en un iPad simulado en Appetize. Enlace: `APPETIZE_URL` (se publica al compilar; ver la sección Actions).
+1. **En el navegador, sin instalar nada:** la app corre en un iPad simulado en Appetize. Enlace: próximamente. Mientras tanto, la build de simulador (`ViajeEspacial-simulador.zip`) está en [Actions](https://github.com/C0z1/viaje-espacial/actions) y se puede subir a [appetize.io](https://appetize.io/upload).
 2. **En un iPad con Swift Playgrounds:** instala Swift Playgrounds (es gratis), pasa la carpeta `SistemaSolar.swiftpm` al iPad por AirDrop, iCloud o Archivos, ábrela y presiona Ejecutar.
-3. **Instalarla como app (.ipa):** cada compilación en GitHub Actions genera `ViajeEspacial.ipa` sin firmar. Instálala con [Sideloadly](https://sideloadly.io) y tu Apple ID.
+3. **Instalarla como app (.ipa):** cada compilación en [GitHub Actions](https://github.com/C0z1/viaje-espacial/actions) genera `ViajeEspacial.ipa` sin firmar. Instálala con [Sideloadly](https://sideloadly.io) y tu Apple ID.
 4. **En una Mac con Xcode:** abre `SistemaSolar.swiftpm` con Xcode 15 o posterior, elige tu Team en Signing y ejecútala en un simulador de iPad o en tu dispositivo.
 
 ## Cómo está hecho
