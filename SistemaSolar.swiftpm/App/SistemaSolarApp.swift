@@ -10,8 +10,15 @@ struct SistemaSolarApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
-                .preferredColorScheme(.dark)
+            Group {
+                // Solo para capturas en CI: `simctl launch ... -pantalla explorar|ordenar`.
+                switch UserDefaults.standard.string(forKey: "pantalla") {
+                case "explorar": NavigationStack { ExploreView() }
+                case "ordenar": NavigationStack { OrderGameView() }
+                default: HomeView()
+                }
+            }
+            .preferredColorScheme(.dark)
         }
     }
 }

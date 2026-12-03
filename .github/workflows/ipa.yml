@@ -50,6 +50,20 @@ jobs:
           sleep 15; xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/capturas/1-inicio.png"
           sleep 5
           ps -p "$PID" > /dev/null || { echo "::error::La app se cerró al abrir"; exit 1; }
+          for P in explorar ordenar; do
+            xcrun simctl terminate "$UDID" "$BUNDLE" || true
+            PID=$(xcrun simctl launch "$UDID" "$BUNDLE" -pantalla "$P" | awk '{print $NF}')
+            sleep 10; xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/capturas/2-$P.png"
+            ps -p "$PID" > /dev/null || { echo "::error::La app se cerró en $P"; exit 1; }
+          done
+          # Horizontal: así se usará en la demo.
+          osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' || true
+          sleep 3
+          for P in explorar ordenar; do
+            xcrun simctl terminate "$UDID" "$BUNDLE" || true
+            xcrun simctl launch "$UDID" "$BUNDLE" -pantalla "$P" > /dev/null
+            sleep 10; xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/capturas/3-$P-horizontal.png"
+          done
 
       - uses: actions/upload-artifact@v4
         if: always()
