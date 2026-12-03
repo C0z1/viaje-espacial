@@ -36,3 +36,18 @@ Sin assets externos ni dependencias: todo se dibuja con SwiftUI. Swift 5.9, iOS 
 ## Cómo se prueba sin Mac
 Push a GitHub → Actions (`macos-15`) compila, abre en un iPad simulado, sube capturas y genera `ViajeEspacial.ipa`.
 Para la demo: abrir `SistemaSolar.swiftpm` en Swift Playgrounds (iPad) o Xcode (Mac), o instalar el .ipa con Sideloadly.
+
+## Ronda minijuegos (rama v0.3-minijuegos, pedido del usuario: "más minijuegos")
+Cada juego: `Models/<Juego>.swift` (modelo sin UI con `static func selfCheck()` llamado en App en DEBUG) + `Views/<Juego>View.swift` + `UITests/<Juego>UITests.swift`. Tocar-tocar, sin vidas, sin cronómetro, voz + sonido (`Sounds.play`) + vibración, `HomeButton { dismiss() }`, barra de navegación oculta, guía por inactividad (`IdleGuide` + `GhostHand`), Reducir movimiento.
+
+| Vista (nombre fijo) | Juego | Dueño |
+|---|---|---|
+| `QuizView()` | ¿Quién soy? (adivinanza por voz) | funcionalidad A |
+| `MemoryView()` | Memorama de planetas | funcionalidad A |
+| `OrderGameView()` | Ordena los planetas + niveles fácil/normal/difícil | funcionalidad A |
+| `JumpView()` | ¡Salta en otros mundos! (gravedad real) | funcionalidad B |
+| `FillJupiterView()` | ¿Cuántas Tierras caben? | funcionalidad B |
+| `HomeView` (galaxia de botones) | Inicio con un botón-planeta por juego + Explorar | diseño |
+
+Diseño agrega en Theme/: `AstronautView(size: CGFloat, suit: Color)` (astronauta kawaii, de cuerpo entero, para JumpView y celebraciones) y `GameIcon` si lo necesita. Identificadores de Inicio: `boton-explorar`, `boton-ordenar`, `boton-quiz`, `boton-memorama`, `boton-saltar`, `boton-jupiter`.
+Arranque CI `-pantalla`: agregar `quiz`, `memorama`, `saltar`, `jupiter` (lo hace el dueño de App/: funcionalidad A).
