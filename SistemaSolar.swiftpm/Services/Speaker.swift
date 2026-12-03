@@ -29,4 +29,8 @@ final class Speaker {
         utterance.pitchMultiplier = 1.1
         synthesizer.speak(utterance)
     }
+
+    func stop() {
+        synthesizer.stopSpeaking(at: .immediate)
+    }
 }

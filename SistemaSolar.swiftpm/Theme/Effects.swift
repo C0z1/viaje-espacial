@@ -21,8 +21,10 @@ struct SunView: View {
                                      endRadius: size * 0.8))
                 .frame(width: size * 1.6, height: size * 1.6)
                 .scaleEffect(pulse ? 1.08 : 0.92)
+                .animation(.easeInOut(duration: 2).repeatForever(autoreverses: true), value: pulse)
             SunRays(size: size)
                 .rotationEffect(.degrees(spin ? 360 : 0))
+                .animation(.linear(duration: 40).repeatForever(autoreverses: false), value: spin)
             Circle()
                 .fill(RadialGradient(colors: [Color(red: 1.0, green: 0.93, blue: 0.6), Theme.gold, Color(red: 1.0, green: 0.6, blue: 0.2)],
                                      center: UnitPoint(x: 0.4, y: 0.35),
@@ -32,14 +34,10 @@ struct SunView: View {
             CuteFace(size: size * 0.8)
         }
         .frame(width: size, height: size)
-        .allowsHitTesting(false)
         .onAppear {
-            withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-            withAnimation(.linear(duration: 40).repeatForever(autoreverses: false)) {
-                spin = true
-            }
+            // animación acotada a cada modificador: withAnimation aquí arrastraba el push de NavigationStack
+            pulse = true
+            spin = true
         }
     }
 }

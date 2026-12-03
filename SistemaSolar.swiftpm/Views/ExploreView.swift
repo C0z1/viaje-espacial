@@ -22,6 +22,8 @@ struct ExploreView: View {
         }
         .navigationTitle("Explorar")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { Speaker.shared.say("¡Toca un planeta o el Sol para conocerlo!") }
+        .onDisappear { Speaker.shared.stop() }
     }
 
     private func sunTapped() {
@@ -65,7 +67,7 @@ private struct OrbitSystem: View {
                 .contentShape(Circle())
                 .onTapGesture(perform: onSun)
                 .position(center)
-            TimelineView(.animation) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 MovingPlanets(
                     time: timeline.date.timeIntervalSinceReferenceDate,
                     center: center,
@@ -106,7 +108,8 @@ private struct MovingPlanets: View {
 
     var body: some View {
         ZStack {
-            ForEach(Planet.all) { planet in
+            // Interiores al final = encima: sus áreas de 64 pt no quedan tapadas por las exteriores.
+            ForEach(Planet.all.reversed()) { planet in
                 let drawn = (22 + 26 * planet.relativeSize) * scale
                 let hit = max(64, drawn)
                 let a = angle(planet)
@@ -134,23 +137,46 @@ private struct MovingPlanets: View {
 private struct PlanetCard: View {
     let planet: Planet
     let onClose: () -> Void
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var isCompact: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         ZStack {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
                 .onTapGesture(perform: onClose)
-            card
-                .padding(24)
+            // Si no cabe (iPhone horizontal), la tarjeta se desplaza y la X queda fija arriba.
+            ViewThatFits(in: .vertical) {
+                card.padding(24)
+                ScrollView {
+                    card.padding(24)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                closeButton
+            }
         }
     }
 
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark.circle.fill")
+                .font(.system(size: 48))
+                .foregroundStyle(.white)
+                .frame(width: 72, height: 72)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Cerrar")
+        .padding(24)
+    }
+
     private var card: some View {
-        VStack(spacing: 18) {
-            PlanetView(planet: planet, size: 200)
-                .frame(width: 240, height: 220)
+        VStack(spacing: isCompact ? 10 : 18) {
+            PlanetView(planet: planet, size: isCompact ? 120 : 200)
+                .frame(width: isCompact ? 150 : 240, height: isCompact ? 130 : 220)
             Text(planet.name)
-                .font(Theme.title(48))
+                .font(Theme.title(isCompact ? 36 : 48))
                 .foregroundStyle(Theme.gold)
             Text(planet.fact)
                 .font(.title2)
@@ -166,22 +192,13 @@ private struct PlanetCard: View {
             }
             .buttonStyle(BigButtonStyle(color: Theme.explore))
         }
-        .padding(32)
+        .padding(isCompact ? 20 : 32)
+        .padding(.horizontal, isCompact ? 40 : 0)
         .frame(maxWidth: 560)
         .background(
             RoundedRectangle(cornerRadius: 36)
                 .fill(Theme.night)
                 .shadow(color: planet.color.opacity(0.6), radius: 30)
         )
-        .overlay(alignment: .topTrailing) {
-            Button(action: onClose) {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 48))
-                    .foregroundStyle(.white)
-                    .frame(width: 72, height: 72)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel("Cerrar")
-        }
     }
 }

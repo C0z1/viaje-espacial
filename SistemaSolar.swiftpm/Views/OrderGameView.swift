@@ -98,6 +98,7 @@ struct OrderGameView: View {
         .onAppear {
             Speaker.shared.say("Toca un planeta y luego su lugar, empezando por el Sol.")
         }
+        .onDisappear { Speaker.shared.stop() }
     }
 
     // MARK: Tablero
@@ -153,7 +154,7 @@ struct OrderGameView: View {
 
     private func trayGrid(columns: Int, slot: CGFloat) -> some View {
         VStack(spacing: 12) {
-            ForEach(chunks(game.tray, columns), id: \.first?.id) { row in
+            ForEach(Array(chunks(game.tray, columns).enumerated()), id: \.offset) { _, row in
                 HStack(spacing: 10) {
                     ForEach(row) { planet in
                         trayPlanet(planet, slot: slot)
@@ -215,6 +216,9 @@ struct OrderGameView: View {
             tryPlace(planet, in: number)
         } else {
             pendingSlot = (pendingSlot == number) ? nil : number
+            if pendingSlot != nil {
+                Speaker.shared.say("¿Qué planeta va aquí?")
+            }
         }
     }
 
@@ -240,9 +244,9 @@ struct OrderGameView: View {
     }
 
     private func playAgain() {
+        shakes = [:]  // fuera de withAnimation: si no, los huecos vibran al reiniciar
         withAnimation(.easeInOut) {
             game.reset()
-            shakes = [:]
             selected = nil
             pendingSlot = nil
         }
