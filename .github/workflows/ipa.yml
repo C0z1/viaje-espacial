@@ -1,0 +1,73 @@
+name: Compilar, capturas e IPA
+
+# Sin Mac local: aquí se compila, se abre en un simulador de iPad (capturas) y se genera un .ipa sin firmar (Sideloadly).
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: SistemaSolar.swiftpm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Esquema
+        run: |
+          SCHEME=$(xcodebuild -list -json 2>/dev/null | python3 -c '
+          import sys, json
+          d = json.load(sys.stdin); i = d.get("workspace") or d.get("project") or {}
+          print(i.get("schemes", [""])[0])')
+          [ -n "$SCHEME" ] || { xcodebuild -list 2>&1 | tail -20 | sed 's/^/::error::/'; exit 1; }
+          echo "::notice::Esquema: $SCHEME"; echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+
+      - name: Compilar para simulador
+        run: |
+          set -o pipefail
+          xcodebuild build -scheme "$SCHEME" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/sim" 2>&1 | tee "$RUNNER_TEMP/sim.log" || {
+            grep -E "error:|fatal" "$RUNNER_TEMP/sim.log" | sort -u | head -40 | sed 's/^/::error::/'; exit 1; }
+
+      - name: Abrir en iPad simulado y capturar
+        run: |
+          set -euo pipefail
+          APP=$(find "$RUNNER_TEMP/sim/Build/Products" -maxdepth 2 -name '*.app' | head -1)
+          BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import sys, json
+          d = [x for v in json.load(sys.stdin)["devices"].values() for x in v if x["name"].startswith("iPad")]
+          d.sort(key=lambda x: ("Pro" not in x["name"], x["name"])); print(d[0]["udid"] if d else "")')
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p "$GITHUB_WORKSPACE/capturas"
+          PID=$(xcrun simctl launch "$UDID" "$BUNDLE" | awk '{print $NF}')
+          sleep 15; xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/capturas/1-inicio.png"
+          sleep 5
+          ps -p "$PID" > /dev/null || { echo "::error::La app se cerró al abrir"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas
+          path: capturas
+          if-no-files-found: ignore
+
+      - name: Compilar para iPad real y empaquetar .ipa
+        run: |
+          set -euo pipefail
+          xcodebuild build -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dev" > "$RUNNER_TEMP/dev.log" 2>&1 || {
+            grep -E "error:|fatal" "$RUNNER_TEMP/dev.log" | sort -u | head -40 | sed 's/^/::error::/'; exit 1; }
+          APP=$(find "$RUNNER_TEMP/dev/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -1)
+          mkdir Payload; cp -R "$APP" Payload/; zip -qry "$GITHUB_WORKSPACE/ViajeEspacial.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViajeEspacial-ipa
+          path: ViajeEspacial.ipa
+          if-no-files-found: error
