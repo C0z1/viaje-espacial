@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="La app jugando sola: inicio, Explorar, Ordena los planetas y celebración" width="640">
+  <img src="docs/demo.gif" alt="La app jugando sola: inicio, Explorar, Ordena los planetas y celebración" width="360">
 </p>
 
 ## Cómo se juega
