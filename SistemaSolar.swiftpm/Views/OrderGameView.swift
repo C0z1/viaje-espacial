@@ -10,12 +10,16 @@ struct OrderGame {
     private(set) var tray: [Planet] = []
     /// planet.id -> fallos
     private(set) var mistakes: [Int: Int] = [:]
+    /// Cuántos planetas se juegan desde el Sol: 4 (fácil, Mercurio a Marte) u 8.
+    let count: Int
 
-    init() {
+    init(count: Int = 8) {
+        self.count = max(1, min(count, Planet.all.count))
         reset()
     }
 
-    var isComplete: Bool { placed.count == Planet.all.count }
+    var planets: [Planet] { Array(Planet.all.prefix(count)) }
+    var isComplete: Bool { placed.count == count }
 
     /// Tras 2 fallos con un planeta que sigue en la bandeja, su hueco correcto da pista.
     func needsHint(_ planet: Planet) -> Bool {
@@ -40,8 +44,8 @@ struct OrderGame {
     mutating func reset() {
         placed = [:]
         mistakes = [:]
-        tray = Planet.all.shuffled()
-        if tray.map(\.id) == Planet.all.map(\.id) {
+        tray = planets.shuffled()
+        if tray.count > 1 && tray.map(\.id) == planets.map(\.id) {
             tray.reverse()  // que nunca salga ya ordenado
         }
     }
@@ -63,6 +67,14 @@ struct OrderGame {
         assert(game.isComplete && game.tray.isEmpty)
         game.reset()
         assert(game.tray.count == 8 && game.mistakes.isEmpty && !game.isComplete)
+
+        var easy = OrderGame(count: 4)
+        assert(easy.tray.count == 4 && easy.tray.allSatisfy { $0.id <= 4 })
+        assert(easy.place(Planet.all[4], in: 5) == false)  // Júpiter no está en el nivel fácil
+        for planet in easy.planets {
+            assert(easy.place(planet, in: planet.id))
+        }
+        assert(easy.isComplete)
     }
 }
 
@@ -70,6 +82,7 @@ struct OrderGame {
 
 @MainActor
 struct OrderGameView: View {
+    @State private var level: OrderLevel?
     @State private var game = OrderGame()
     @State private var selected: Planet?
     @State private var pendingSlot: Int?
@@ -95,20 +108,25 @@ struct OrderGameView: View {
     var body: some View {
         ZStack {
             StarfieldBackground()
-            GeometryReader { geo in
-                board(size: geo.size)
+            if let level {
+                GeometryReader { geo in
+                    board(size: geo.size, level: level)
+                }
+            } else {
+                LevelPicker(onPick: { start($0) })
+                    .transition(.opacity)
             }
-            if game.isComplete {
+            if level != nil && game.isComplete {
                 finishOverlay
                     .transition(.opacity)
             }
         }
-        .overlayPreferenceValue(TargetsKey.self) { anchors in
-            GeometryReader { proxy in
-                ghostHand(anchors, in: proxy)
-            }
-            .allowsHitTesting(false)
-        }
+        .ghostHand(
+            from: handPlanet.map { "bandeja-\($0.id)" },
+            to: handPlanet.map { "hueco-\($0.id)" },
+            id: handID,
+            visible: showHand
+        )
         .overlay(alignment: .topLeading) {
             HomeButton { dismiss() }
                 .padding(16)
@@ -121,24 +139,24 @@ struct OrderGameView: View {
         .onReceive(ticker) { now in tick(now) }
         .onAppear {
             idle.touched()
-            Speaker.shared.say("¡A ordenar los planetas! Toca un planeta y luego su lugar, empezando por el Sol.")
+            Speaker.shared.say("¡A ordenar los planetas! Elige: fácil, normal o difícil.")
         }
         .onDisappear { Speaker.shared.stop() }
     }
 
     // MARK: Tablero
 
-    private func board(size: CGSize) -> some View {
+    private func board(size: CGSize, level: OrderLevel) -> some View {
         let isWide = size.width > size.height
-        let columns = isWide ? 8 : 4
-        let slot = min(130, (size.width - 48) / (isWide ? 9.6 : 4.8))
+        let columns = min(game.count, isWide ? 8 : 4)
+        let slot = min(130, (size.width - 48) / (CGFloat(columns) + (isWide ? 1.6 : 0.8)))
         let layout = isWide
             ? AnyLayout(HStackLayout(spacing: 16))
             : AnyLayout(VStackLayout(spacing: 12))
         return VStack(spacing: 24) {
             layout {
                 SunView(size: slot * 1.1)
-                slotsGrid(columns: columns, slot: slot)
+                slotsGrid(columns: columns, slot: slot, level: level)
             }
             Spacer(minLength: 8)
             trayGrid(columns: columns, slot: slot)
@@ -152,22 +170,24 @@ struct OrderGameView: View {
         .frame(width: size.width, height: size.height)
     }
 
-    private func slotsGrid(columns: Int, slot: CGFloat) -> some View {
+    private func slotsGrid(columns: Int, slot: CGFloat, level: OrderLevel) -> some View {
         VStack(spacing: 12) {
-            ForEach(chunks(Array(1...8), columns), id: \.self) { row in
+            ForEach(chunks(Array(1...game.count), columns), id: \.self) { row in
                 HStack(spacing: 10) {
                     ForEach(row, id: \.self) { number in
-                        slotView(number, slot: slot)
+                        slotView(number, slot: slot, level: level)
                     }
                 }
             }
         }
     }
 
-    private func slotView(_ number: Int, slot: CGFloat) -> some View {
+    private func slotView(_ number: Int, slot: CGFloat, level: OrderLevel) -> some View {
         SlotView(
             number: number,
             planet: game.placed[number],
+            shadow: level == .easy ? Planet.all[number - 1] : nil,
+            showsNumber: level != .hard,
             size: slot,
             isPending: pendingSlot == number,
             showsHint: selected.map { $0.id == number && game.needsHint($0) } ?? false,
@@ -179,7 +199,7 @@ struct OrderGameView: View {
         .accessibilityLabel(game.placed[number]?.name ?? "Hueco \(number)")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("hueco-\(number)")
-        .anchorPreference(key: TargetsKey.self, value: .bounds) { ["hueco-\(number)": $0] }
+        .guideTarget("hueco-\(number)")
     }
 
     private func trayGrid(columns: Int, slot: CGFloat) -> some View {
@@ -209,7 +229,7 @@ struct OrderGameView: View {
             .accessibilityLabel(planet.name)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("bandeja-\(planet.id)")
-            .anchorPreference(key: TargetsKey.self, value: .bounds) { ["bandeja-\(planet.id)": $0] }
+            .guideTarget("bandeja-\(planet.id)")
     }
 
     private var finishOverlay: some View {
@@ -235,19 +255,9 @@ struct OrderGameView: View {
     }
 
     /// Mano fantasma: del planeta elegido (o el siguiente desde el Sol) a su hueco.
-    @ViewBuilder
-    private func ghostHand(_ anchors: [String: Anchor<CGRect>], in proxy: GeometryProxy) -> some View {
-        if showHand, !game.isComplete,
-           let planet = selected ?? game.tray.min(by: { $0.id < $1.id }),
-           let from = anchors["bandeja-\(planet.id)"],
-           let to = anchors["hueco-\(planet.id)"] {
-            GhostHand(from: midpoint(proxy[from]), to: midpoint(proxy[to]))
-                .id(handID)
-        }
-    }
-
-    private func midpoint(_ rect: CGRect) -> CGPoint {
-        CGPoint(x: rect.midX, y: rect.midY)
+    private var handPlanet: Planet? {
+        guard level != nil, !game.isComplete else { return nil }
+        return selected ?? game.tray.min(by: { $0.id < $1.id })
     }
 
     // MARK: Acciones
@@ -258,7 +268,7 @@ struct OrderGameView: View {
     }
 
     private func tick(_ now: Date) {
-        guard !game.isComplete, idle.shouldRemind(at: now) else { return }
+        guard level != nil, !game.isComplete, idle.shouldRemind(at: now) else { return }
         handID += 1  // id nuevo = la mano vuelve a empezar su demostración
         showHand = true
         Speaker.shared.say("Toca un planeta y luego su lugar. ¡Mira, así!")
@@ -301,7 +311,9 @@ struct OrderGameView: View {
             successCount += 1
             if game.isComplete {
                 Sounds.play(.fanfare)
-                Speaker.shared.say("¡Lo lograste! Ordenaste todo el sistema solar")
+                Speaker.shared.say(game.count == Planet.all.count
+                    ? "¡Lo lograste! Ordenaste todo el sistema solar"
+                    : "¡Lo lograste! Ordenaste los planetas de roca")
             } else {
                 Sounds.play(.success)
                 let cheer = cheers.randomElement() ?? "¡Muy bien!"
@@ -315,6 +327,33 @@ struct OrderGameView: View {
                 shakes[slot, default: 0] += 1
             }
             Speaker.shared.say(tryAgain.randomElement() ?? "Mmm, intenta otro lugar")
+            Speaker.shared.queue(orderHint(planet))
+        }
+    }
+
+    private func start(_ picked: OrderLevel) {
+        noteTouch()
+        Sounds.play(.pop)
+        popCount += 1
+        withAnimation(.easeInOut) {
+            game = OrderGame(count: picked == .easy ? 4 : 8)
+            level = picked
+        }
+        Speaker.shared.say("¡\(picked.name)! Toca un planeta y luego su lugar, empezando por el Sol.")
+    }
+
+    /// Dato que ayuda a ubicar el planeta ("Marte es el rojo: va después de la Tierra").
+    private func orderHint(_ planet: Planet) -> String {
+        let nickname = [
+            1: "es el más cerquita del Sol", 2: "es el más caliente", 3: "es tu casa",
+            4: "es el rojo", 5: "es el más grande", 6: "es el de los anillos",
+            7: "es el que gira acostado", 8: "es el más lejano",
+        ][planet.id] ?? "es un planeta"
+        let name = planet.spokenName.prefix(1).uppercased() + planet.spokenName.dropFirst()
+        switch planet.id {
+        case 1: return "\(name) \(nickname): va primero, junto al Sol."
+        case Planet.all.count: return "\(name) \(nickname): va hasta el final."
+        default: return "\(name) \(nickname): va después de \(Planet.all[planet.id - 2].spokenName)."
         }
     }
 
@@ -338,18 +377,63 @@ private func chunks<T>(_ items: [T], _ size: Int) -> [[T]] {
 
 // MARK: - Subvistas
 
-/// Posición de cada hueco y planeta de la bandeja, para la mano fantasma.
-private struct TargetsKey: PreferenceKey {
-    static var defaultValue: [String: Anchor<CGRect>] { [:] }
+enum OrderLevel: Int, CaseIterable, Identifiable {
+    case easy = 1, normal, hard
 
-    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
-        value.merge(nextValue()) { _, new in new }
+    var id: Int { rawValue }
+
+    var name: String {
+        switch self {
+        case .easy: return "Fácil"
+        case .normal: return "Normal"
+        case .hard: return "Difícil"
+        }
+    }
+}
+
+/// 3 botones grandes con 1, 2 o 3 estrellas.
+private struct LevelPicker: View {
+    let onPick: (OrderLevel) -> Void
+
+    var body: some View {
+        ViewThatFits {
+            HStack(spacing: 24) { buttons }
+            VStack(spacing: 20) { buttons }
+        }
+        .padding(24)
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        ForEach(OrderLevel.allCases) { level in
+            Button {
+                onPick(level)
+            } label: {
+                VStack(spacing: 12) {
+                    HStack(spacing: 4) {
+                        ForEach(0..<level.rawValue, id: \.self) { _ in
+                            Image(systemName: "star.fill")
+                        }
+                    }
+                    .font(.system(size: 44))
+                    .foregroundStyle(Theme.gold)
+                    Text(level.name)
+                        .font(Theme.title(32))
+                }
+                .frame(minWidth: 200, minHeight: 150)
+            }
+            .buttonStyle(BigButtonStyle(color: Theme.game))
+            .accessibilityLabel(level.name)
+            .accessibilityIdentifier("nivel-\(level.rawValue)")
+        }
     }
 }
 
 private struct SlotView: View {
     let number: Int
     let planet: Planet?
+    let shadow: Planet?
+    let showsNumber: Bool
     let size: CGFloat
     let isPending: Bool
     let showsHint: Bool
@@ -366,9 +450,17 @@ private struct SlotView: View {
                 PlanetView(planet: planet, size: size * 0.8)
                     .matchedGeometryEffect(id: planet.id, in: flight)
             } else {
-                Text("\(number)")
-                    .font(Theme.title(size * 0.4))
-                    .foregroundStyle(Color.white.opacity(0.75))
+                if let shadow {
+                    // Nivel fácil: silueta oscura del planeta que va aquí.
+                    PlanetView(planet: shadow, size: size * 0.8)
+                        .colorMultiply(.black)
+                        .opacity(0.45)
+                }
+                if showsNumber {
+                    Text("\(number)")
+                        .font(Theme.title(size * 0.4))
+                        .foregroundStyle(Color.white.opacity(0.75))
+                }
             }
             if showsHint {
                 PulsingRing()

@@ -35,3 +35,38 @@ struct Planet: Identifiable, Hashable {
                facts: ["Soy Neptuno, el más lejano. ¡Aquí soplan los vientos más fuertes!", "Soy Neptuno y tardo 165 años en dar una vuelta al Sol.", "Soy Neptuno y estoy tan lejos que necesitas un telescopio para verme."]),
     ]
 }
+
+extension Planet {
+    /// Pistas para "¿Quién soy?": primera persona y SIN el nombre del planeta.
+    var clues: [String] { Planet.cluesByID[id] ?? [fact] }
+
+    /// Nombre como se dice dentro de una frase ("la Tierra", "Marte").
+    var spokenName: String { id == 3 ? "la Tierra" : name }
+
+    private static let cluesByID: [Int: [String]] = [
+        1: ["Soy el planeta más cerquita del Sol.",
+            "Soy el más pequeñito, apenas más grande que la Luna.",
+            "Soy el más veloz dando vueltas alrededor del Sol."],
+        2: ["Soy el planeta más caliente de todos.",
+            "Giro al revés, como si diera vueltas de cabeza.",
+            "Brillo tanto en el cielo que me dicen el lucero de la mañana."],
+        3: ["Soy tu casa: tengo océanos, árboles y a ti.",
+            "Soy el único planeta con mares de agua y con vida.",
+            "La Luna y yo giramos juntas como pareja de baile."],
+        4: ["Soy el planeta rojo, como un clavo oxidado.",
+            "Tengo el volcán más grande de todos.",
+            "Tengo dos lunas chiquitas: Fobos y Deimos."],
+        5: ["Soy el más grande: caben más de mil Tierras en mí.",
+            "Tengo una gran mancha roja que es una tormenta.",
+            "Giro tan rápido que mi día dura menos de diez horas."],
+        6: ["Tengo los anillos más grandes y brillantes.",
+            "Soy tan ligero que flotaría en una tina gigante.",
+            "Mis anillos son millones de pedacitos de hielo y roca."],
+        7: ["Giro acostado, como una pelota rodando.",
+            "Soy azul verdoso y el planeta más frío.",
+            "Soy azul verdoso por un gas que se llama metano."],
+        8: ["Soy el planeta más lejano del Sol.",
+            "En mí soplan los vientos más fuertes.",
+            "Me descubrieron con matemáticas antes de verme con telescopio."],
+    ]
+}

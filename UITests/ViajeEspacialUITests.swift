@@ -57,6 +57,8 @@ final class ViajeEspacialUITests: XCTestCase {
     func test2_OrdenaLosPlanetas() {
         tap("boton-ordenar")
         sleep(2)
+        tap("nivel-2")  // normal: los 8 planetas con números
+        sleep(2)
 
         // Un error a propósito: Mercurio en el hueco 2. No hay castigo, sigue en la bandeja.
         tap("bandeja-1")
@@ -81,5 +83,28 @@ final class ViajeEspacialUITests: XCTestCase {
         sleep(1)
 
         goHome()
+    }
+}
+
+/// Ayudas compartidas por todas las pruebas de UI.
+extension XCUIApplication {
+    /// Busca por identificador sin importar el tipo (botón, otro, imagen...).
+    func byID(_ id: String) -> XCUIElement {
+        descendants(matching: .any)[id]
+    }
+
+    func tapID(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        let target = byID(id)
+        XCTAssertTrue(target.waitForExistence(timeout: 5), "No apareció \(id)", file: file, line: line)
+        target.tap()
+    }
+
+    /// Mantener presionada la casita (0.6 s) y comprobar que volvimos a Inicio.
+    func goHome(file: StaticString = #filePath, line: UInt = #line) {
+        let casa = byID("boton-casa")
+        XCTAssertTrue(casa.waitForExistence(timeout: 5), "No apareció boton-casa", file: file, line: line)
+        casa.press(forDuration: 0.8)
+        XCTAssertTrue(byID("boton-explorar").waitForExistence(timeout: 5), file: file, line: line)
+        sleep(1)
     }
 }
