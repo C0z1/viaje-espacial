@@ -13,7 +13,7 @@ enum Theme {
     static let jump = Color(red: 0.94, green: 0.28, blue: 0.44)     // #EF476F
     static let jupiter = Color(red: 0.97, green: 0.50, blue: 0.00)  // #F77F00
 
-    static let nightLight =Color(red: 0.18, green: 0.17, blue: 0.33) // #2D2B55
+    static let nightLight = Color(red: 0.18, green: 0.17, blue: 0.33) // #2D2B55
     static let mint = Color(red: 0.02, green: 0.84, blue: 0.63)       // #06D6A0
     static let blush = Color(red: 1.00, green: 0.56, blue: 0.67)      // #FF8FAB
 
