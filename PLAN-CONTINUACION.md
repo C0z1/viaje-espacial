@@ -20,6 +20,17 @@ Complementa a `PLAN-MEJORAS.md` (el plan largo) y a `PLAN.md` (contrato entre ag
 
 Decisiones del usuario ya tomadas: sí a sonidos; perfil adulto + niño; enfocarse en **más minijuegos**; Appetize pendiente de cuenta (el usuario elige: autorizar login con GitHub o pasar token).
 
+## 1b. Avance 2026-12-03 (tarde) — rama `v0.4-perfiles` (sale de `v0.3-minijuegos`)
+
+Hecho (lista de trabajo: `mi-asistenteiaje-espacialeview-2026-12-03.md`):
+- **P0 de la review:** ¡Salta! con alturas en proporción real (la Luna ya no se recorta; línea por mundo visitado, frases cortas); Júpiter termina en **1,300+** con "¡Y muchas más por dentro!"; capturas horizontales de Inicio y minijuegos.
+- **P1 de la review:** sondas de respuesta solo con `-uitest` (B1/B2); Memorama crece hasta 6 parejas (B3); Ordenar sube de nivel desde la celebración (B4); voz al tocar la casita sin mantener (B5); ¿Quién soy? con pistas visuales en la fase fácil, colores distintos y un dato al acertar.
+- **Bloque B:** estampas por juego (`Services/Passport.swift`, `CelebrationView(game:)`), estrella con número en Inicio; edad 5–6 / 7–8 / 9–10 (9–10 empieza con 3 opciones y 4 parejas; afecta también al juego nuevo).
+- **Bloque C:** el niño toca a su astronauta para cambiar el color del traje (sale en Inicio, celebraciones y ¡Salta!); engrane abajo a la derecha (mantener 2 s) + suma → área de adultos (progreso, edad, sonido, preguntas para platicar, borrar progreso, promesa).
+- **Minijuegos nuevos:** ¿Quién es más grande? (tamaños reales de NASA; crecen a escala al responder) y Día y noche (girar la Tierra frente al Sol).
+
+Pendiente: temporizador de juego en el área de adultos; P1 de ¡Salta! (estrella-meta para predecir); Explorar "¡A escala!"; Memorama "parejas que enseñan"; P2 de la review; probar en iPad real; GIF del README; unir a `main` solo con permiso.
+
 ## 2. Orden de trabajo (por prioridad)
 
 ### Bloque A — Dejar los 5 minijuegos jugables de principio a fin (lo primero)

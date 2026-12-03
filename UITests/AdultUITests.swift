@@ -42,7 +42,7 @@ final class AdultUITests: XCTestCase {
 
         XCTAssertTrue(app.byID("adultos-edad").waitForExistence(timeout: 5))
         sleep(3)
-        app.tapID("adultos-cerrar")
+        app.buttons["adultos-cerrar"].firstMatch.tap()
         XCTAssertTrue(app.byID("boton-explorar").waitForExistence(timeout: 5))
     }
 }
