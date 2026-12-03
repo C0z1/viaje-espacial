@@ -16,13 +16,15 @@ Complementa a `PLAN-MEJORAS.md` (el plan largo) y a `PLAN.md` (contrato entre ag
 |---|---|---|
 | `main` | v0.1 + Fase 0 (datos corregidos, frases de entrada) | Verde. Es lo que se presenta si no hay tiempo de probar lo demás |
 | `v0.2-juguete` | Fase 1: ícono, sonidos propios, vibración, botón de casa, 3 datos y voz por planeta, órbitas que frenan, mano guía, Reducir movimiento | Verde (compila + pruebas de UI + .ipa) |
-| `v0.3-minijuegos` | En construcción: Inicio galaxia + astronauta (hecho), ¿Quién soy?, Memorama, Ordenar con niveles, ¡Salta en otros mundos!, ¿Cuántas Tierras caben? | Sin compilar todavía |
+| `v0.3-minijuegos` | Inicio galaxia + astronauta, ¿Quién soy?, Memorama, Ordenar con niveles, ¡Salta en otros mundos!, ¿Cuántas Tierras caben? | Verde: compila y las 6 pruebas de UI juegan cada juego completo (2026-12-03 noche) |
 
 Decisiones del usuario ya tomadas: sí a sonidos; perfil adulto + niño; enfocarse en **más minijuegos**; Appetize pendiente de cuenta (el usuario elige: autorizar login con GitHub o pasar token).
 
 ## 2. Orden de trabajo (por prioridad)
 
 ### Bloque A — Dejar los 5 minijuegos jugables de principio a fin (lo primero)
+
+**Estado:** los 5 ya se juegan completos en CI. Falta: revisión con el agente de revisión, probar en iPad real (sonido, voz, rendimiento de 100 Tierritas), GIF nuevo del README y comprobar que los 6 botones de Inicio quepan en iPad horizontal.
 
 Criterio de "terminado" para **cada** juego, igual que Ordenar:
 - Se entra desde Inicio, dice su nombre e instrucción al entrar, se juega solo con toques (sin leer), hay sonido + voz + vibración en cada acción.
