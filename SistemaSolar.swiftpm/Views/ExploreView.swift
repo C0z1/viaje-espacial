@@ -22,12 +22,12 @@ struct ExploreView: View {
         }
         .navigationTitle("Explorar")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { Speaker.shared.say("¡Toca un planeta o el Sol para conocerlo!") }
+        .onAppear { Speaker.shared.say("¡A explorar! Toca un planeta o el Sol para conocerlo.") }
         .onDisappear { Speaker.shared.stop() }
     }
 
     private func sunTapped() {
-        Speaker.shared.say("¡Soy el Sol! Soy una estrella gigante y les doy luz y calorcito a todos los planetas.")
+        Speaker.shared.say("¡Soy el Sol! Soy una estrella, la más cerquita de ti, y les doy luz y calorcito a todos los planetas.")
     }
 
     private func planetTapped(_ planet: Planet) {

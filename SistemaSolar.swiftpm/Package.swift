@@ -6,6 +6,7 @@ import AppleProductTypes
 
 let package = Package(
     name: "SistemaSolar",
+    defaultLocalization: "es",
     platforms: [
         .iOS("17.0")
     ],

@@ -20,6 +20,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: mx.c0z1.viajeespacial
         PRODUCT_NAME: ViajeEspacial
         INFOPLIST_KEY_CFBundleDisplayName: Viaje Espacial
+        INFOPLIST_KEY_CFBundleDevelopmentRegion: es
+        DEVELOPMENT_LANGUAGE: es
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

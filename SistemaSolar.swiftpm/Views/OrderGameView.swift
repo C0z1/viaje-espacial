@@ -96,7 +96,7 @@ struct OrderGameView: View {
         .navigationTitle("Ordena los planetas")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            Speaker.shared.say("Toca un planeta y luego su lugar, empezando por el Sol.")
+            Speaker.shared.say("¡A ordenar los planetas! Toca un planeta y luego su lugar, empezando por el Sol.")
         }
         .onDisappear { Speaker.shared.stop() }
     }
