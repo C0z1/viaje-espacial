@@ -16,6 +16,8 @@ targets:
       - SistemaSolar.swiftpm/Theme
       - SistemaSolar.swiftpm/Services
       - SistemaSolar.swiftpm/Assets.xcassets
+      - path: SistemaSolar.swiftpm/Resources
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: mx.c0z1.viajeespacial

@@ -1,31 +1,40 @@
-import AudioToolbox
+import AVFoundation
 import Foundation
 
-enum Sound {
+enum Sound: String, CaseIterable {
     case pop, success, boing, fanfare
 }
 
-/// Efectos cortos. Todo lo que cambie al pasar a archivos CC0 vive en este archivo.
+/// Efectos cortos: 4 .wav propios (sintetizados, sin licencias) en Resources/.
+/// Suenan aunque el iPad esté en silencio, porque Speaker configura la sesión como .playback.
+@MainActor
 enum Sounds {
-    /// Mismo valor que leería `@AppStorage("sonidoApagado")` (para el área de papás).
+    /// Mismo valor que `@AppStorage("sonidoApagado")` (área de papás).
     static var isMuted: Bool {
         get { UserDefaults.standard.bool(forKey: "sonidoApagado") }
         set { UserDefaults.standard.set(newValue, forKey: "sonidoApagado") }
     }
 
-    static func play(_ sound: Sound) {
-        guard !isMuted else { return }
-        AudioServicesPlaySystemSound(systemSoundID(for: sound))
-    }
-
-    // shortcut: sonidos del sistema (no suenan con el switch de silencio); al tener 4 archivos CC0 en
-    // Resources/, cambiar play(_:) por AVAudioPlayer(contentsOf: Bundle.main.url(forResource:withExtension:)).
-    private static func systemSoundID(for sound: Sound) -> SystemSoundID {
-        switch sound {
-        case .pop: return 1104      // "Tock" del teclado: toque corto
-        case .success: return 1057  // "Tink": campanita breve
-        case .boing: return 1053    // tono suave de aviso, no de error
-        case .fanfare: return 1025  // "Fanfare.caf"
+    private static var players: [Sound: AVAudioPlayer] = {
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle.main
+        #endif
+        var result: [Sound: AVAudioPlayer] = [:]
+        for sound in Sound.allCases {
+            guard let url = bundle.url(forResource: sound.rawValue, withExtension: "wav"),
+                  let player = try? AVAudioPlayer(contentsOf: url) else { continue }
+            player.volume = 0.7
+            player.prepareToPlay()
+            result[sound] = player
         }
+        return result
+    }()
+
+    static func play(_ sound: Sound) {
+        guard !isMuted, let player = players[sound] else { return }
+        player.currentTime = 0
+        player.play()
     }
 }
