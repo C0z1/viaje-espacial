@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Viaje Espacial: un Sol con carita y planetas girando a su alrededor">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1A3E"/>
+      <stop offset="1" stop-color="#2D2B55"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0.45" stop-color="#FFD166" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFD166" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#FFEE99"/>
+      <stop offset="0.5" stop-color="#FFD166"/>
+      <stop offset="1" stop-color="#FF9933"/>
+    </radialGradient>
+    <radialGradient id="earth" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#4A90F2"/><stop offset="1" stop-color="#2A5FB0"/></radialGradient>
+    <radialGradient id="mars" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#E86A44"/><stop offset="1" stop-color="#A64026"/></radialGradient>
+    <radialGradient id="jup" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#E3B98A"/><stop offset="1" stop-color="#B3734D"/></radialGradient>
+    <radialGradient id="sat" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#EED494"/><stop offset="1" stop-color="#CCAD73"/></radialGradient>
+    <g id="eyes">
+      <circle cx="-0.3" cy="-0.08" r="0.16" fill="#222"/><circle cx="0.3" cy="-0.08" r="0.16" fill="#222"/>
+      <path d="M-0.22 0.22 Q0 0.42 0.22 0.22" fill="none" stroke="#222" stroke-width="0.08" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+
+  <g fill="#FFFFFF">
+    <circle cx="460" cy="40" r="2"><animate attributeName="opacity" values="1;0.2;1" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle cx="540" cy="300" r="1.6"><animate attributeName="opacity" values="0.3;1;0.3" dur="3.1s" repeatCount="indefinite"/></circle>
+    <circle cx="620" cy="70" r="1.4"><animate attributeName="opacity" values="1;0.3;1" dur="2.2s" repeatCount="indefinite"/></circle>
+    <circle cx="700" cy="320" r="2.2"><animate attributeName="opacity" values="0.4;1;0.4" dur="3.6s" repeatCount="indefinite"/></circle>
+    <circle cx="780" cy="30" r="1.8"><animate attributeName="opacity" values="1;0.2;1" dur="2.9s" repeatCount="indefinite"/></circle>
+    <circle cx="860" cy="290" r="1.4"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="930" cy="60" r="2.4"><animate attributeName="opacity" values="1;0.3;1" dur="3.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1010" cy="330" r="1.6"><animate attributeName="opacity" values="0.4;1;0.4" dur="2.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1080" cy="45" r="1.8"><animate attributeName="opacity" values="1;0.2;1" dur="3.8s" repeatCount="indefinite"/></circle>
+    <circle cx="1150" cy="260" r="2"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.5s" repeatCount="indefinite"/></circle>
+    <circle cx="1130" cy="140" r="1.3"><animate attributeName="opacity" values="1;0.3;1" dur="3.2s" repeatCount="indefinite"/></circle>
+    <circle cx="420" cy="330" r="1.5"><animate attributeName="opacity" values="0.4;1;0.4" dur="2.8s" repeatCount="indefinite"/></circle>
+    <circle cx="30" cy="30" r="1.6"><animate attributeName="opacity" values="1;0.3;1" dur="3.4s" repeatCount="indefinite"/></circle>
+    <circle cx="390" cy="120" r="1.4"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.3s" repeatCount="indefinite"/></circle>
+    <circle cx="25" cy="320" r="2"><animate attributeName="opacity" values="1;0.2;1" dur="3s" repeatCount="indefinite"/></circle>
+    <circle cx="380" cy="250" r="1.7"><animate attributeName="opacity" values="0.4;1;0.4" dur="2.6s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="4 8">
+    <circle cx="200" cy="180" r="82"/><circle cx="200" cy="180" r="112"/>
+    <circle cx="200" cy="180" r="142"/><circle cx="200" cy="180" r="168"/>
+  </g>
+
+  <!-- planetas: cada uno gira alrededor del Sol (200,180) -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 200 180" to="360 200 180" dur="9s" repeatCount="indefinite"/>
+    <g transform="translate(282 180)"><circle r="12" fill="url(#earth)"/><ellipse cx="-4" cy="-4" rx="5" ry="3" fill="#4DBF66"/><ellipse cx="5" cy="5" rx="3" ry="4" fill="#4DBF66"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="140 200 180" to="500 200 180" dur="14s" repeatCount="indefinite"/>
+    <g transform="translate(312 180)"><circle r="9" fill="url(#mars)"/></g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="250 200 180" to="610 200 180" dur="22s" repeatCount="indefinite"/>
+    <g transform="translate(342 180)">
+      <circle r="21" fill="url(#jup)"/>
+      <rect x="-21" y="-9" width="42" height="4" rx="2" fill="#B3734D" opacity="0.5"/>
+      <rect x="-21" y="6" width="42" height="4" rx="2" fill="#B3734D" opacity="0.5"/>
+      <use href="#eyes" transform="scale(14)"/>
+    </g>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="40 200 180" to="400 200 180" dur="30s" repeatCount="indefinite"/>
+    <g transform="translate(368 180)">
+      <circle r="14" fill="url(#sat)"/>
+      <ellipse rx="27" ry="8" fill="none" stroke="#CCAD73" stroke-width="4" transform="rotate(-15)"/>
+    </g>
+  </g>
+
+  <!-- Sol con carita -->
+  <g transform="translate(200 180)">
+    <g>
+      <animateTransform attributeName="transform" type="scale" values="0.92;1.08;0.92" dur="4s" repeatCount="indefinite"/>
+      <circle r="78" fill="url(#halo)"/>
+    </g>
+    <circle r="52" fill="url(#sun)"/>
+    <use href="#eyes" transform="scale(44)"/>
+    <ellipse cx="-27" cy="9" rx="7" ry="4" fill="#FF8FAB" opacity="0.7"/>
+    <ellipse cx="27" cy="9" rx="7" ry="4" fill="#FF8FAB" opacity="0.7"/>
+  </g>
+
+  <g font-family="ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif" font-weight="900">
+    <text x="460" y="190" font-size="80" fill="#FFFFFF">Viaje Espacial</text>
+    <text x="464" y="245" font-size="30" fill="#FFD166">El sistema solar para niños de 5 a 10 años</text>
+  </g>
+</svg>

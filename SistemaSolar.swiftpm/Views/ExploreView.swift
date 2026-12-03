@@ -66,6 +66,10 @@ private struct OrbitSystem: View {
                 .frame(width: max(64, sunSize), height: max(64, sunSize))
                 .contentShape(Circle())
                 .onTapGesture(perform: onSun)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Sol")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("sol")
                 .position(center)
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 MovingPlanets(
@@ -117,6 +121,10 @@ private struct MovingPlanets: View {
                     .frame(width: hit, height: hit)
                     .contentShape(Circle())
                     .onTapGesture { onPlanet(planet) }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(planet.name)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("planeta-\(planet.id)")
                     .position(
                         x: center.x + radiusX(planet) * CGFloat(cos(a)),
                         y: center.y + radiusY(planet) * CGFloat(sin(a))
@@ -168,6 +176,7 @@ private struct PlanetCard: View {
                 .contentShape(Rectangle())
         }
         .accessibilityLabel("Cerrar")
+        .accessibilityIdentifier("cerrar-tarjeta")
         .padding(24)
     }
 
@@ -192,6 +201,8 @@ private struct PlanetCard: View {
             }
             .buttonStyle(BigButtonStyle(color: Theme.explore))
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("tarjeta-planeta")
         .padding(isCompact ? 20 : 32)
         .padding(.horizontal, isCompact ? 40 : 0)
         .frame(maxWidth: 560)

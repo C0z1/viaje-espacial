@@ -1,0 +1,77 @@
+name: Pruebas de UI y Appetize
+
+# Juega la app sola en un iPad simulado (XCUITest), graba video y publica la build de simulador en Appetize.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar proyecto
+        run: brew install xcodegen && xcodegen generate
+      - name: Simulador de iPad
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import sys, json
+          d = [x for v in json.load(sys.stdin)["devices"].values() for x in v if x["name"].startswith("iPad")]
+          d.sort(key=lambda x: ("Pro" not in x["name"], x["name"])); print(d[0]["udid"])')
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Compilar pruebas
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project ViajeEspacial.xcodeproj -scheme ViajeEspacial -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" 2>&1 | tee "$RUNNER_TEMP/b.log" > /dev/null || {
+            grep -E "error:|fatal" "$RUNNER_TEMP/b.log" | sort -u | head -40 | sed 's/^/::error::/'; exit 1; }
+      - name: Correr pruebas grabando video
+        run: |
+          set -o pipefail
+          mkdir -p video
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force video/demo.mp4 &
+          REC=$!
+          sleep 2
+          xcodebuild test-without-building -project ViajeEspacial.xcodeproj -scheme ViajeEspacial -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/r.xcresult" 2>&1 | tee "$RUNNER_TEMP/t.log" | grep -E "Test Case|error|passed|failed" || STATUS=$?
+          kill -INT $REC; wait $REC || true
+          grep -E "error:|failed" "$RUNNER_TEMP/t.log" | head -20 | sed 's/^/::error::/' || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/t.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-pruebas
+          path: video
+          if-no-files-found: ignore
+
+  appetize:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      APPETIZE_TOKEN: ${{ secrets.APPETIZE_TOKEN }}
+      APPETIZE_APP: ${{ vars.APPETIZE_APP }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build de simulador (arm64 + x86_64)
+        run: |
+          set -o pipefail
+          brew install xcodegen && xcodegen generate
+          xcodebuild build -project ViajeEspacial.xcodeproj -scheme ViajeEspacial -configuration Release -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=NO ARCHS="arm64 x86_64" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/b.log" 2>&1 || {
+            grep -E "error:|fatal" "$RUNNER_TEMP/b.log" | sort -u | head -40 | sed 's/^/::error::/'; exit 1; }
+          cd "$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator" && zip -qry "$GITHUB_WORKSPACE/ViajeEspacial-simulador.zip" "Viaje Espacial.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViajeEspacial-simulador
+          path: ViajeEspacial-simulador.zip
+      - name: Subir a Appetize
+        if: env.APPETIZE_TOKEN != ''
+        run: |
+          set -euo pipefail
+          URL=https://api.appetize.io/v1/apps${APPETIZE_APP:+/$APPETIZE_APP}
+          curl -sS --fail-with-body "$URL" -H "X-API-KEY: $APPETIZE_TOKEN" -H "Authorization: Bearer $APPETIZE_TOKEN" -F "file=@ViajeEspacial-simulador.zip" -F "platform=ios" -o r.json
+          KEY=$(python3 -c 'import json;print(json.load(open("r.json"))["publicKey"])')
+          echo "::notice::Appetize: https://appetize.io/app/$KEY"

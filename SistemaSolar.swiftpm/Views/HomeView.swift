@@ -48,6 +48,7 @@ private struct HomeContent: View {
                     }
                 }
                 .buttonStyle(BigButtonStyle(color: Theme.explore))
+                .accessibilityIdentifier("boton-explorar")
 
                 NavigationLink {
                     OrderGameView()
@@ -61,6 +62,7 @@ private struct HomeContent: View {
                     }
                 }
                 .buttonStyle(BigButtonStyle(color: Theme.game))
+                .accessibilityIdentifier("boton-ordenar")
             }
         }
         .padding(24)

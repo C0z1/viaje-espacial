@@ -150,6 +150,10 @@ struct OrderGameView: View {
         )
         .modifier(Shake(animatableData: CGFloat(shakes[number, default: 0])))
         .onTapGesture { tapSlot(number) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(game.placed[number]?.name ?? "Hueco \(number)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("hueco-\(number)")
     }
 
     private func trayGrid(columns: Int, slot: CGFloat) -> some View {
@@ -175,6 +179,10 @@ struct OrderGameView: View {
             .shadow(color: isSelected ? Theme.gold : .clear, radius: isSelected ? 18 : 0)
             .animation(.spring(response: 0.35, dampingFraction: 0.6), value: isSelected)
             .onTapGesture { tapPlanet(planet) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(planet.name)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("bandeja-\(planet.id)")
     }
 
     private var finishOverlay: some View {
@@ -191,9 +199,12 @@ struct OrderGameView: View {
                         .frame(minHeight: 88)
                 }
                 .buttonStyle(BigButtonStyle(color: Theme.game))
+                .accessibilityIdentifier("boton-otra-vez")
                 .padding(.bottom, 40)
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("juego-terminado")
     }
 
     // MARK: Acciones
@@ -204,10 +215,8 @@ struct OrderGameView: View {
             tryPlace(planet, in: slot)
             return
         }
-        selected = (selected?.id == planet.id) ? nil : planet
-        if selected != nil {
-            Speaker.shared.say(planet.name)
-        }
+        selected = planet
+        Speaker.shared.say(planet.name)
     }
 
     private func tapSlot(_ number: Int) {

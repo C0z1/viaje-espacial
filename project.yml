@@ -1,0 +1,48 @@
+# Solo para CI: proyecto Xcode con las mismas fuentes de SistemaSolar.swiftpm + pruebas de UI.
+# El .swiftpm sigue siendo lo que se abre en Swift Playgrounds / Xcode.
+name: ViajeEspacial
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  ViajeEspacial:
+    type: application
+    platform: iOS
+    sources:
+      - path: SistemaSolar.swiftpm
+        excludes:
+          - Package.swift
+          - ".swiftpm/**"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: mx.c0z1.viajeespacial
+        PRODUCT_NAME: Viaje Espacial
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_IDENTITY: "-"
+  ViajeEspacialUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: ViajeEspacial
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: mx.c0z1.viajeespacial.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: ViajeEspacial
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_IDENTITY: "-"
+schemes:
+  ViajeEspacial:
+    build:
+      targets:
+        ViajeEspacial: all
+        ViajeEspacialUITests: [test]
+    test:
+      targets: [ViajeEspacialUITests]
