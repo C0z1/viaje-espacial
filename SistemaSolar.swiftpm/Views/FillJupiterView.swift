@@ -5,6 +5,8 @@ import SwiftUI
 struct FillJupiterView: View {
     @State private var game = FillJupiterGame()
     @State private var raining = false
+    /// Al llenarse, el contador sigue subiendo de 100 a 1,300+: el número que se queda es el real.
+    @State private var bonus = 0
     @State private var popCount = 0
     @State private var successCount = 0
     @State private var idle = IdleGuide()
@@ -44,6 +46,7 @@ struct FillJupiterView: View {
         .sensoryFeedback(.success, trigger: successCount)
         .onReceive(ticker) { now in tick(now) }
         .task(id: raining) { await rain() }
+        .task(id: game.isFull) { await countUp() }
         .onAppear {
             idle.touched()
             Speaker.shared.say("¿Cuántas Tierras caben dentro de Júpiter? ¡Toca a Júpiter para que caiga una Tierra!")
@@ -71,17 +74,30 @@ struct FillJupiterView: View {
         .frame(width: size.width, height: size.height)
     }
 
+    private var shownCount: String {
+        let total = game.count + bonus
+        return total >= FillJupiterGame.realCount ? "1,300+" : total.formatted()
+    }
+
     private var counter: some View {
-        HStack(spacing: 12) {
-            PlanetView(planet: earth, size: 56)
-            Text("\(game.count)")
-                .font(Theme.title(60))
-                .foregroundStyle(Color.white)
-                .contentTransition(.numericText())
-                .monospacedDigit()
+        VStack(spacing: 2) {
+            HStack(spacing: 12) {
+                PlanetView(planet: earth, size: 56)
+                Text(shownCount)
+                    .font(Theme.title(60))
+                    .foregroundStyle(Color.white)
+                    .contentTransition(.numericText())
+                    .monospacedDigit()
+            }
+            if game.isFull {
+                Text("¡Y muchas más por dentro!")
+                    .font(Theme.title(26))
+                    .foregroundStyle(Theme.gold)
+                    .transition(.opacity)
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(game.count) Tierras")
+        .accessibilityLabel("\(shownCount) Tierras")
         .accessibilityIdentifier("jupiter-contador")
     }
 
@@ -94,7 +110,7 @@ struct FillJupiterView: View {
             : .asymmetric(insertion: .offset(y: -fallFrom).combined(with: .opacity), removal: .opacity)
         return ZStack {
             PlanetView(planet: jupiter, size: diameter)
-                .opacity(0.35)
+                .opacity(0.5)
             Circle()
                 .stroke(jupiter.color, style: StrokeStyle(lineWidth: 5, dash: [14, 10]))
                 .frame(width: diameter, height: diameter)
@@ -228,11 +244,24 @@ struct FillJupiterView: View {
     private func finish() {
         Sounds.play(.fanfare)
         successCount += 1
-        Speaker.shared.say(
-            "¡Júpiter está lleno! Aquí dibujamos \(FillJupiterGame.capacity) Tierritas, "
-            + "pero en la realidad caben más de mil trescientas Tierras. "
-            + "Y adivina... ¡dentro del Sol cabrían más de un millón de Tierras!"
-        )
+        Speaker.shared.say("¡Júpiter está lleno! Pero Júpiter es una pelota, no un plato.")
+        Speaker.shared.queue("¡Atrás de estas Tierras caben muchas más! En total, más de mil trescientas.")
+        Speaker.shared.queue("Y las Tierritas son de su tamaño de verdad. ¡Dentro del Sol cabrían más de un millón!")
+    }
+
+    /// Sube el contador de 100 a 1,300+ en ~2 s, después de la lluvia.
+    private func countUp() async {
+        guard game.isFull else { return }
+        while game.count + bonus < FillJupiterGame.realCount {
+            do {
+                try await Task.sleep(nanoseconds: 50_000_000)
+            } catch {
+                return
+            }
+            withAnimation(.easeOut(duration: 0.05)) {
+                bonus = min(bonus + 50, FillJupiterGame.realCount - game.count)
+            }
+        }
     }
 
     private func playAgain() {
@@ -240,6 +269,7 @@ struct FillJupiterView: View {
         raining = false
         withAnimation(.easeInOut) {
             game.reset()
+            bonus = 0
         }
         Speaker.shared.say("¡Vamos otra vez! Toca a Júpiter.")
     }

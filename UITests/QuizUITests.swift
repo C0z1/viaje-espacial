@@ -7,6 +7,7 @@ final class QuizUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments += ["-uitest", "1"]
         app.launch()
     }
 
@@ -38,7 +39,7 @@ final class QuizUITests: XCTestCase {
 
         for _ in 0..<5 {
             app.tapID("quiz-opcion-\(currentAnswer())")
-            sleep(3)  // la vista espera ~2 s antes de la siguiente pregunta
+            sleep(6)  // la vista espera 5 s (dato del planeta) antes de la siguiente pregunta
         }
 
         XCTAssertTrue(app.byID("juego-terminado").waitForExistence(timeout: 5))

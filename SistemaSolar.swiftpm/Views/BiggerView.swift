@@ -25,7 +25,7 @@ struct BiggerView: View {
             GeometryReader { geo in
                 content(size: geo.size)
             }
-            answerProbe
+            if UITest.isOn { answerProbe }
             if game.isComplete {
                 BiggerFinish(onAgain: { playAgain() })
                     .transition(.opacity)

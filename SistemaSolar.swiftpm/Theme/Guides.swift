@@ -15,6 +15,7 @@ struct HomeButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let holdTime = 0.6
+    @MainActor private static var lastHint = Date.distantPast
 
     init(action: @escaping () -> Void) {
         self.action = action
@@ -64,8 +65,13 @@ struct HomeButton: View {
             pressStart = Date()
             return
         }
-        // soltó antes de tiempo: rebote para que el niño vea que hay que dejar el dedo
-        guard Date().timeIntervalSince(pressStart) < HomeButton.holdTime - 0.05, !reduceMotion else { return }
+        // soltó antes de tiempo: la voz explica (máximo cada 10 s) y rebota para que vea que hay que dejar el dedo
+        guard Date().timeIntervalSince(pressStart) < HomeButton.holdTime - 0.05 else { return }
+        if Date().timeIntervalSince(HomeButton.lastHint) > 10 {
+            HomeButton.lastHint = Date()
+            Speaker.shared.say("Deja tu dedito en la casita para volver.")
+        }
+        guard !reduceMotion else { return }
         withAnimation(.spring(response: 0.2, dampingFraction: 0.4)) {
             nudge = true
         }

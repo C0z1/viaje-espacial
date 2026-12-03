@@ -34,3 +34,9 @@ struct SistemaSolarApp: App {
         }
     }
 }
+
+/// Solo en pruebas de UI (`-uitest 1`): las respuestas se exponen en accesibilidad.
+/// Fuera de pruebas no, porque VoiceOver se las diría al niño.
+enum UITest {
+    static let isOn = UserDefaults.standard.bool(forKey: "uitest")
+}

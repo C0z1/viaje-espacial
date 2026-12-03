@@ -8,6 +8,7 @@ final class JumpUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-pantalla", "saltar"]
+        app.launchArguments += ["-uitest", "1"]
         app.launch()
     }
 

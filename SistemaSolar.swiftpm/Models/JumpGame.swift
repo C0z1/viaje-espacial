@@ -23,22 +23,22 @@ struct JumpWorld: Identifiable, Hashable {
                   ground: Color(red: 0.35, green: 0.70, blue: 0.35),
                   sky: Color(red: 0.45, green: 0.70, blue: 1.0), hasGround: true,
                   arrival: "¡Estás en la Tierra, tu casa! Toca la pantalla para saltar.",
-                  landing: "¡Así saltas en tu casa, como una ranita! La línea de puntitos marca tu salto en la Tierra."),
+                  landing: "¡Así saltas en tu casa, como una ranita! Mira la línea de puntitos."),
         JumpWorld(id: "luna", name: "Luna", gravity: 0.17, planetID: nil,
                   ground: Color(red: 0.62, green: 0.62, blue: 0.66),
                   sky: Color.clear, hasGround: true,
                   arrival: "¡Llegaste a la Luna! Aquí pesas poquito, como una pluma. Toca la pantalla para saltar.",
-                  landing: "¡En la Luna saltaste 6 veces más alto que en la Tierra! ¡Como un canguro!"),
+                  landing: "¡En la Luna saltaste 6 veces más alto! ¡Como un canguro!"),
         JumpWorld(id: "marte", name: "Marte", gravity: 0.38, planetID: 4,
                   ground: Color(red: 0.80, green: 0.36, blue: 0.20),
                   sky: Color(red: 0.90, green: 0.60, blue: 0.45), hasGround: true,
                   arrival: "¡Soy Marte, el planeta rojo! Toca la pantalla para saltar.",
-                  landing: "¡En Marte saltaste casi 3 veces más alto que en la Tierra! ¡Como un conejo!"),
+                  landing: "¡En Marte saltaste casi 3 veces más alto! ¡Como un conejo!"),
         JumpWorld(id: "jupiter", name: "Júpiter", gravity: 2.53, planetID: 5,
                   ground: Color(red: 0.90, green: 0.78, blue: 0.62),
                   sky: Color(red: 0.80, green: 0.62, blue: 0.45), hasGround: false,
                   arrival: "¡Soy Júpiter! No tengo piso, solo nubes. Imagina que puedes pararte y toca para saltar.",
-                  landing: "¡En Júpiter casi no puedes despegar! Te sientes pesadísimo, como con una mochila llena de piedras. Júpiter no tiene piso, ¡flotarías entre nubes! Este salto es como si pudieras pararte."),
+                  landing: "¡En Júpiter saltas menos de la mitad! Te sientes pesadísimo, como con una mochila de piedras."),
     ]
 }
 
@@ -47,8 +47,9 @@ struct JumpWorld: Identifiable, Hashable {
 /// Misma velocidad inicial v0 en todos los mundos: h = v0²/(2·g) y t = 2·v0/g,
 /// así que altura y tiempo en el aire van como 1/gravedad relativa.
 struct JumpGame {
-    /// En la Tierra el salto sube 1/6 de la pantalla.
-    static let earthLift = 1.0 / 6.0
+    /// En la Tierra el salto sube esta fracción del techo disponible: así la Luna (×5.9) cabe sin recortarse
+    /// y las 4 alturas se ven en su proporción real.
+    static let earthShare = 1.0 / 6.3
     /// Tiempo en el aire en la Tierra (cámara lenta para que se vea; la proporción entre mundos es la real).
     static let earthAirTime = 0.8
 
@@ -56,19 +57,18 @@ struct JumpGame {
 
     var isComplete: Bool { JumpWorld.all.allSatisfy { visited.contains($0.id) } }
 
-    /// Fracción de la pantalla que subiría (sin límite).
+    /// Fracción del techo que sube en cada mundo.
     static func liftFraction(for world: JumpWorld) -> Double {
-        earthLift / world.gravity
+        earthShare / world.gravity
     }
 
     static func airTime(for world: JumpWorld) -> Double {
         earthAirTime / world.gravity
     }
 
-    /// Altura en puntos, limitada a `maxHeight`; clamped = se saldría de la pantalla.
-    static func jumpHeight(for world: JumpWorld, screenHeight: Double, maxHeight: Double) -> (height: Double, clamped: Bool) {
-        let wanted = liftFraction(for: world) * screenHeight
-        return wanted > maxHeight ? (max(0, maxHeight), true) : (wanted, false)
+    /// Altura en puntos para un techo de `ceiling` puntos (nunca lo pasa).
+    static func jumpHeight(for world: JumpWorld, ceiling: Double) -> Double {
+        max(0, min(ceiling, liftFraction(for: world) * ceiling))
     }
 
     /// Cuántas veces más alto que en la Tierra, redondeado (lo que dice la voz).
@@ -97,16 +97,18 @@ struct JumpGame {
         assert(moon.planet == nil && !jupiter.hasGround)
         // lo que dice la voz cuadra con la física
         assert(timesEarth(for: moon) == 6 && timesEarth(for: mars) == 3 && timesEarth(for: earth) == 1)
-        assert(abs(liftFraction(for: earth) - 1.0 / 6.0) < 1e-9)
+        assert(abs(liftFraction(for: earth) - 1.0 / 6.3) < 1e-9)
         assert(liftFraction(for: moon) > liftFraction(for: mars))
         assert(liftFraction(for: mars) > liftFraction(for: earth))
         assert(liftFraction(for: earth) > liftFraction(for: jupiter))
         assert(airTime(for: moon) > airTime(for: earth) && airTime(for: jupiter) < airTime(for: earth))
-        // la Luna se sale de una pantalla de 1000 pt con techo de 600: se limita
-        let moonJump = jumpHeight(for: moon, screenHeight: 1000, maxHeight: 600)
-        assert(moonJump.clamped && moonJump.height == 600)
-        let earthJump = jumpHeight(for: earth, screenHeight: 1000, maxHeight: 600)
-        assert(!earthJump.clamped && abs(earthJump.height - 1000.0 / 6.0) < 1e-9)
+        // iPad horizontal (techo ~321 pt): la Luna cabe y se ve ~6 veces la Tierra, no igual que Marte
+        let ceiling = 321.0
+        let earthJump = jumpHeight(for: earth, ceiling: ceiling)
+        let moonJump = jumpHeight(for: moon, ceiling: ceiling)
+        let marsJump = jumpHeight(for: mars, ceiling: ceiling)
+        assert(moonJump < ceiling && moonJump / earthJump > 5.8)
+        assert(abs(marsJump / earthJump - 1 / 0.38) < 0.01 && moonJump / marsJump > 2)
 
         var game = JumpGame()
         assert(!game.isComplete)

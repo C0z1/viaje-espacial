@@ -7,6 +7,7 @@ final class AdultUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments += ["-uitest", "1"]
         app.launch()
     }
 

@@ -75,7 +75,7 @@ struct MemoryView: View {
             .onTapGesture { flip(index) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(card.isFaceUp || card.isMatched ? card.planet.name : "Carta")
-            .accessibilityValue("\(card.planet.id)")
+            .accessibilityValue(UITest.isOn ? "\(card.planet.id)" : "")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("memo-carta-\(index)")
             .guideTarget("memo-carta-\(index)")

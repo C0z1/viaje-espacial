@@ -59,7 +59,7 @@ jobs:
           # Horizontal: así se usará en la demo.
           osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' || true
           sleep 3
-          for P in explorar ordenar; do
+          for P in inicio explorar ordenar saltar jupiter grande; do
             xcrun simctl terminate "$UDID" "$BUNDLE" || true
             xcrun simctl launch "$UDID" "$BUNDLE" -pantalla "$P" > /dev/null
             sleep 10; xcrun simctl io "$UDID" screenshot "$GITHUB_WORKSPACE/capturas/3-$P-horizontal.png"

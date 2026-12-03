@@ -127,8 +127,8 @@ struct JumpView: View {
         let groundHeight = size.height * 0.22
         let groundTop = size.height - groundHeight
         let astronaut = min(size.height * 0.2, 170)
-        let earthLift = CGFloat(JumpGame.earthLift) * size.height
-        let markY = groundTop - astronaut - earthLift
+        let ceiling = groundTop - astronaut - 110
+        let markY = groundTop - astronaut - CGFloat(JumpGame.jumpHeight(for: JumpWorld.all[0], ceiling: Double(ceiling)))
         // en Júpiter el astronauta se hunde un poquito en las nubes
         let standY = groundTop - astronaut / 2 + (world.hasGround ? 0 : astronaut * 0.12)
         return ZStack {
@@ -153,6 +153,21 @@ struct JumpView: View {
                 .fixedSize()
                 .position(x: 90, y: markY - 26)
             }
+            // una línea por cada mundo ya visitado: las alturas se comparan con la vista, no solo con la voz
+            ForEach(JumpWorld.all.filter { $0.id != "tierra" && game.visited.contains($0.id) }) { other in
+                let y = groundTop - astronaut - CGFloat(JumpGame.jumpHeight(for: other, ceiling: Double(ceiling)))
+                Path { path in
+                    path.move(to: CGPoint(x: 24, y: y))
+                    path.addLine(to: CGPoint(x: size.width - 24, y: y))
+                }
+                .stroke(other.ground.opacity(0.9), style: StrokeStyle(lineWidth: 3, dash: [12, 10]))
+                Text(other.name)
+                    .font(Theme.title(22))
+                    .foregroundStyle(Color.white)
+                    .shadow(color: Color.black.opacity(0.6), radius: 2)
+                    .fixedSize()
+                    .position(x: size.width - 80, y: y - 18)
+            }
             AstronautView(size: astronaut, suit: Passport.suit(UserDefaults.standard.integer(forKey: Passport.suitKey)))
                 .position(x: size.width / 2, y: standY - lift)
             if !world.hasGround {
@@ -162,7 +177,7 @@ struct JumpView: View {
         }
         .frame(width: size.width, height: size.height)
         .contentShape(Rectangle())
-        .onTapGesture { tapScene(world, size: size, maxLift: groundTop - astronaut - 110) }
+        .onTapGesture { tapScene(world, ceiling: ceiling) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Saltar en \(world.name)")
         .accessibilityAddTraits(.isButton)
@@ -270,12 +285,11 @@ struct JumpView: View {
         Speaker.shared.say("¿A qué mundo quieres ir?")
     }
 
-    private func tapScene(_ world: JumpWorld, size: CGSize, maxLift: CGFloat) {
+    private func tapScene(_ world: JumpWorld, ceiling: CGFloat) {
         noteTouch()
         guard !isJumping, !game.isComplete else { return }
-        let jump = JumpGame.jumpHeight(for: world, screenHeight: Double(size.height), maxHeight: Double(maxLift))
-        peak = CGFloat(jump.height)
-        peakClamped = jump.clamped
+        peak = CGFloat(JumpGame.jumpHeight(for: world, ceiling: Double(ceiling)))
+        peakClamped = peak > ceiling * 0.8  // solo la Luna llega tan alto
         isJumping = true
         Sounds.play(.boing)
         jumpCount += 1  // arranca runJump()

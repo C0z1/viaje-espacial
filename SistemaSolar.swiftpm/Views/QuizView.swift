@@ -24,7 +24,7 @@ struct QuizView: View {
             GeometryReader { geo in
                 content(size: geo.size)
             }
-            answerProbe
+            if UITest.isOn { answerProbe }
             if game.isComplete {
                 QuizFinish(onAgain: { playAgain() })
                     .transition(.opacity)
@@ -181,12 +181,14 @@ struct QuizView: View {
             if game.isComplete {
                 Sounds.play(.fanfare)
                 Speaker.shared.say("¡Sí! Soy \(target.spokenName).", as: target)
-                Speaker.shared.queue("¡Lo lograste! Adivinaste todos los planetas.")
+                Speaker.shared.queue("¡Lo lograste! Adivinaste \(QuizGame.roundLength) planetas.")
             } else {
                 Sounds.play(.success)
                 Speaker.shared.say("¡Sí! Soy \(target.spokenName).", as: target)
+                // al acertar aprende algo nuevo del planeta
+                Speaker.shared.queue(target.facts.dropFirst().randomElement() ?? target.fact, as: target)
                 let solved = game.solved
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
                     nextQuestion(after: solved)
                 }
             }

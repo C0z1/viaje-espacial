@@ -237,16 +237,37 @@ struct OrderGameView: View {
             CelebrationView(game: "ordenar")
             VStack {
                 Spacer()
-                Button {
-                    playAgain()
-                } label: {
-                    Label("¡Otra vez!", systemImage: "arrow.counterclockwise")
-                        .font(Theme.title(40))
-                        .padding(.horizontal, 24)
-                        .frame(minHeight: 88)
+                HStack(spacing: 24) {
+                    Button {
+                        playAgain()
+                    } label: {
+                        Label("¡Otra vez!", systemImage: "arrow.counterclockwise")
+                            .font(Theme.title(40))
+                            .padding(.horizontal, 24)
+                            .frame(minHeight: 88)
+                    }
+                    .buttonStyle(BigButtonStyle(color: Theme.game))
+                    .accessibilityIdentifier("boton-otra-vez")
+                    // subir de nivel sin salir: muestra las estrellas del nivel siguiente
+                    if let next = level.flatMap({ OrderLevel(rawValue: $0.rawValue + 1) }) {
+                        Button {
+                            start(next)
+                        } label: {
+                            HStack(spacing: 4) {
+                                ForEach(0..<next.rawValue, id: \.self) { _ in
+                                    Image(systemName: "star.fill").foregroundStyle(Theme.gold)
+                                }
+                                Image(systemName: "arrow.up")
+                            }
+                            .font(.system(size: 34, weight: .heavy))
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 88)
+                        }
+                        .buttonStyle(BigButtonStyle(color: Theme.quiz))
+                        .accessibilityLabel("Más difícil: \(next.name)")
+                        .accessibilityIdentifier("boton-mas-dificil")
+                    }
                 }
-                .buttonStyle(BigButtonStyle(color: Theme.game))
-                .accessibilityIdentifier("boton-otra-vez")
                 .padding(.bottom, 40)
             }
         }
@@ -335,9 +356,12 @@ struct OrderGameView: View {
         noteTouch()
         Sounds.play(.pop)
         popCount += 1
+        shakes = [:]
         withAnimation(.easeInOut) {
             game = OrderGame(count: picked == .easy ? 4 : 8)
             level = picked
+            selected = nil
+            pendingSlot = nil
         }
         Speaker.shared.say("¡\(picked.name)! Toca un planeta y luego su lugar, empezando por el Sol.")
     }

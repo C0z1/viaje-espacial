@@ -6,6 +6,8 @@ import Foundation
 struct FillJupiterGame {
     /// Tierritas dibujadas cuando Júpiter está lleno (en la realidad caben más de 1300).
     static let capacity = 100
+    /// (radio de Júpiter / radio de la Tierra)³ = (69,911 / 6,371)³ ≈ 1,321: lo que se muestra al final.
+    static let realCount = 1300
     /// Tras estas Tierras a mano aparece el botón "¡Llénalo!".
     static let manualGoal = 10
 

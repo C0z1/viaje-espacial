@@ -40,6 +40,26 @@ extension Planet {
     /// Pistas para "¿Quién soy?": primera persona y SIN el nombre del planeta.
     var clues: [String] { Planet.cluesByID[id] ?? [fact] }
 
+    /// Pista que se resuelve mirando el dibujo (color, anillos, tamaño): para la fase de 2 opciones y tras un error.
+    var visualClue: String { Planet.visualClueByID[id] ?? clues[0] }
+
+    /// Familia de color a la vista: en la fase fácil los dos planetas son de familias distintas.
+    var colorFamily: Int { Planet.colorFamilyByID[id] ?? id }
+
+    private static let visualClueByID: [Int: String] = [
+        1: "Soy el más pequeñito de todos, y gris como una piedra.",
+        2: "Soy amarilla como la arena y estoy tapada de nubes.",
+        3: "Soy azul y verde: tengo mares y bosques.",
+        4: "Soy el planeta rojo.",
+        5: "Soy el más grande de todos, con rayas de colores.",
+        6: "Tengo unos anillos enormes a mi alrededor.",
+        7: "Soy azul clarito, como el agua de una alberca.",
+        8: "Soy azul oscuro, como el mar profundo.",
+    ]
+
+    /// 1 gris, 2 arena (Venus, Júpiter, Saturno), 3 azul (Tierra, Urano, Neptuno), 4 rojo.
+    private static let colorFamilyByID: [Int: Int] = [1: 1, 2: 2, 3: 3, 4: 4, 5: 2, 6: 2, 7: 3, 8: 3]
+
     /// Nombre como se dice dentro de una frase ("la Tierra", "Marte").
     var spokenName: String { id == 3 ? "la Tierra" : name }
 
