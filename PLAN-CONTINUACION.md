@@ -29,7 +29,9 @@ Hecho (lista de trabajo: `mi-asistenteiaje-espacialeview-2026-12-03.md`):
 - **Bloque C:** el niño toca a su astronauta para cambiar el color del traje (sale en Inicio, celebraciones y ¡Salta!); engrane abajo a la derecha (mantener 2 s) + suma → área de adultos (progreso, edad, sonido, preguntas para platicar, borrar progreso, promesa).
 - **Minijuegos nuevos:** ¿Quién es más grande? (tamaños reales de NASA; crecen a escala al responder) y Día y noche (girar la Tierra frente al Sol).
 
-Pendiente: temporizador de juego en el área de adultos; P1 de ¡Salta! (estrella-meta para predecir); Explorar "¡A escala!"; Memorama "parejas que enseñan"; P2 de la review; probar en iPad real; GIF del README; unir a `main` solo con permiso.
+2026-12-04: ¡Salta! con estrella-meta (3 alturas: solo Luna / Marte y Luna / todos menos Júpiter; cambia en cada "¡Otra vez!"); Memorama "parejas que enseñan" (7+ años, desde la 2.ª ronda: planeta ↔ pista dibujada que se dice en voz alta).
+
+Pendiente: temporizador de juego en el área de adultos; Explorar "¡A escala!"; Júpiter "¿y en el Sol?"; P2 de la review; probar en iPad real; GIF del README; unir a `main` solo con permiso.
 
 ## 2. Orden de trabajo (por prioridad)
 

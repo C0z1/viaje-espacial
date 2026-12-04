@@ -74,7 +74,8 @@ struct MemoryView: View {
         return MemoryCardView(card: card, width: width, flat: reduceMotion)
             .onTapGesture { flip(index) }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(card.isFaceUp || card.isMatched ? card.planet.name : "Carta")
+            .accessibilityLabel(!(card.isFaceUp || card.isMatched) ? "Carta"
+                                : card.isClue ? MemoryGame.clues[card.planet.id]?.text ?? card.planet.name : card.planet.name)
             .accessibilityValue(UITest.isOn ? "\(card.planet.id)" : "")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("memo-carta-\(index)")
@@ -105,6 +106,7 @@ struct MemoryView: View {
     private func flip(_ index: Int) {
         noteTouch()
         let planet = game.cards[index].planet
+        let spoken = game.cards[index].isClue ? MemoryGame.clues[planet.id]?.text ?? planet.name : planet.name
         var result = MemoryGame.FlipResult.ignored
         withAnimation(.easeInOut(duration: 0.4)) {
             result = game.flip(index)
@@ -115,7 +117,7 @@ struct MemoryView: View {
         case .first, .mismatch:
             Sounds.play(.pop)
             popCount += 1
-            Speaker.shared.say(planet.name, as: planet)
+            Speaker.shared.say(spoken, as: planet)
             if result == .mismatch {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                     withAnimation(.easeInOut(duration: 0.4)) {
@@ -139,10 +141,15 @@ struct MemoryView: View {
     private func playAgain() {
         noteTouch()
         let more = game.pairs < MemoryGame.maxPairs
+        let startsTeaching = Passport.age >= 1 && !game.isTeaching  // 7+ años: desde la 2.ª ronda, planeta ↔ pista
         withAnimation(.easeInOut) {
-            game.reset(pairs: min(game.pairs + 1, MemoryGame.maxPairs))
+            game.reset(pairs: min(game.pairs + 1, MemoryGame.maxPairs), teaching: Passport.age >= 1)
         }
-        Speaker.shared.say(more ? "¡Ahora con más cartas!" : "¡Vamos otra vez!")
+        if startsTeaching {
+            Speaker.shared.say("¡Ahora junta cada planeta con su pista!")
+        } else {
+            Speaker.shared.say(more ? "¡Ahora con más cartas!" : "¡Vamos otra vez!")
+        }
     }
 }
 
@@ -180,12 +187,33 @@ private struct MemoryCardView: View {
 
     private var front: some View {
         RoundedRectangle(cornerRadius: 20)
-            .fill(Theme.night)
-            .overlay(PlanetView(planet: card.planet, size: width * 0.7))
+            .fill(card.isClue ? Theme.game : Theme.night)
+            .overlay(card.isClue ? AnyView(clue) : AnyView(PlanetView(planet: card.planet, size: width * 0.7)))
             .overlay(
                 RoundedRectangle(cornerRadius: 20)
                     .strokeBorder(card.isMatched ? Theme.gold : Color.white.opacity(0.7), lineWidth: card.isMatched ? 5 : 3)
             )
+    }
+}
+
+extension MemoryCardView {
+    @ViewBuilder
+    var clue: some View {
+        if let symbol = MemoryGame.clues[card.planet.id]?.symbol {
+            Image(systemName: symbol)
+                .font(.system(size: width * 0.42, weight: .bold))
+                .foregroundStyle(Color.white)
+        } else {
+            // Saturno: anillos dibujados, sin planeta en medio
+            ZStack {
+                ForEach(0..<3, id: \.self) { ring in
+                    Ellipse()
+                        .stroke(Theme.gold.opacity(1 - Double(ring) * 0.25), lineWidth: width * 0.035)
+                        .frame(width: width * (0.75 - CGFloat(ring) * 0.13), height: width * (0.26 - CGFloat(ring) * 0.04))
+                }
+            }
+            .rotationEffect(.degrees(-15))
+        }
     }
 }
 
