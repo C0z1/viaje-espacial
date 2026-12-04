@@ -12,6 +12,8 @@ struct JumpView: View {
     @State private var jumpCount = 0
     @State private var landCount = 0
     @State private var popCount = 0
+    @State private var starCount = 0
+    @State private var caughtThisJump = false
     @State private var idle = IdleGuide()
     @State private var handID = 0
     @State private var showHand = false
@@ -56,11 +58,12 @@ struct JumpView: View {
         .sensoryFeedback(.impact, trigger: jumpCount)
         .sensoryFeedback(.impact(weight: .light), trigger: popCount)
         .sensoryFeedback(.success, trigger: landCount)
+        .sensoryFeedback(.success, trigger: starCount)
         .onReceive(ticker) { now in tick(now) }
         .task(id: jumpCount) { await runJump() }
         .onAppear {
             idle.touched()
-            Speaker.shared.say("¡Vamos a saltar en otros mundos! Toca un mundo para viajar ahí.")
+            Speaker.shared.say("¡Vamos a saltar en otros mundos! ¿En cuál alcanzas la estrella?")
         }
         .onDisappear { Speaker.shared.stop() }
     }
@@ -72,10 +75,14 @@ struct JumpView: View {
         let columns = isWide ? 4 : 2
         let item = min(180, (size.width - 64) / CGFloat(columns) - 36)
         return VStack(spacing: 32) {
-            Text("¿Dónde quieres saltar?")
-                .font(Theme.title(40))
-                .foregroundStyle(Color.white)
-                .multilineTextAlignment(.center)
+            HStack(spacing: 16) {
+                goalStar(size: 56)
+                Text(game.caughtStar ? "¡Atrapaste la estrella!" : "¿Dónde alcanzas la estrella?")
+                    .font(Theme.title(40))
+                    .foregroundStyle(Color.white)
+                    .multilineTextAlignment(.center)
+            }
+            .accessibilityElement(children: .combine)
             LazyVGrid(columns: Array(repeating: GridItem(.fixed(item + 24), spacing: 24), count: columns), spacing: 28) {
                 ForEach(JumpWorld.all) { option in
                     worldButton(option, size: item)
@@ -167,6 +174,13 @@ struct JumpView: View {
                     .shadow(color: Color.black.opacity(0.6), radius: 2)
                     .fixedSize()
                     .position(x: size.width - 80, y: y - 18)
+            }
+            // estrella-meta: el niño predice en qué mundo la alcanza y lo prueba
+            if !game.caughtStar {
+                goalStar(size: 64)
+                    .position(x: size.width / 2, y: groundTop - astronaut - CGFloat(game.starLevel) * ceiling)
+                    .transition(.scale(scale: 2.5).combined(with: .opacity))
+                    .accessibilityHidden(true)
             }
             AstronautView(size: astronaut, suit: Passport.suit(UserDefaults.standard.integer(forKey: Passport.suitKey)))
                 .position(x: size.width / 2, y: standY - lift)
@@ -280,6 +294,7 @@ struct JumpView: View {
         popCount += 1
         isJumping = false
         jumpCount += 1  // id nuevo de .task: cancela el salto que iba en el aire
+        caughtThisJump = false
         lift = 0
         withAnimation(.easeInOut(duration: 0.4)) { world = nil }
         Speaker.shared.say("¿A qué mundo quieres ir?")
@@ -301,7 +316,11 @@ struct JumpView: View {
         let half = JumpGame.airTime(for: world) / 2
         withAnimation(reduceMotion ? nil : .timingCurve(0.33, 0.67, 0.67, 1, duration: half)) { lift = peak }
         guard await pause(half) else { return }
-        if peakClamped {
+        if withAnimation(.spring(duration: 0.5), { game.reachPeak(in: world) }) {
+            Sounds.play(.success)
+            starCount += 1
+            caughtThisJump = true  // la voz lo dice al aterrizar, para no cortarla
+        } else if peakClamped {
             Speaker.shared.say("¡Casi tocas las estrellas!")
         }
         withAnimation(reduceMotion ? nil : .timingCurve(0.33, 0, 0.67, 0.33, duration: half)) { lift = 0 }
@@ -311,6 +330,7 @@ struct JumpView: View {
 
     private func land(on world: JumpWorld) {
         isJumping = false
+        defer { caughtThisJump = false }
         let isFirstTime = !game.visited.contains(world.id)
         withAnimation(.easeInOut) { game.land(on: world) }
         if game.isComplete && isFirstTime {
@@ -323,6 +343,11 @@ struct JumpView: View {
                 landCount += 1
             }
             Speaker.shared.say(world.landing)
+        }
+        if caughtThisJump {
+            Speaker.shared.queue("¡Y atrapaste la estrella en \(world.name)!")
+        } else if !game.caughtStar {
+            Speaker.shared.queue("No alcanzaste la estrella. ¿Dónde saltas más alto?")
         }
     }
 
@@ -343,11 +368,20 @@ struct JumpView: View {
             game.reset()
             world = nil
         }
-        Speaker.shared.say("¡Vamos otra vez! ¿Dónde quieres saltar?")
+        Speaker.shared.say("¡La estrella se movió! ¿Dónde la alcanzas ahora?")
     }
 }
 
 // MARK: - Subvistas
+
+extension JumpView {
+    func goalStar(size: CGFloat) -> some View {
+        Image(systemName: "star.fill")
+            .font(.system(size: size, weight: .heavy))
+            .foregroundStyle(Theme.gold)
+            .shadow(color: Theme.gold.opacity(0.8), radius: size * 0.25)
+    }
+}
 
 private struct JumpTargetsKey: PreferenceKey {
     static var defaultValue: [String: Anchor<CGRect>] { [:] }

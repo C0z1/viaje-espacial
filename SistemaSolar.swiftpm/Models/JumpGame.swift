@@ -53,7 +53,14 @@ struct JumpGame {
     /// Tiempo en el aire en la Tierra (cámara lenta para que se vea; la proporción entre mundos es la real).
     static let earthAirTime = 0.8
 
+    /// Alturas posibles de la estrella-meta (fracción del techo), entre los saltos de dos mundos:
+    /// 0.12 la alcanzan Tierra, Marte y Luna; 0.30 solo Marte y Luna; 0.65 solo la Luna.
+    static let starLevels = [0.12, 0.30, 0.65]
+
     private(set) var visited: Set<String> = []
+    /// Dónde cuelga la estrella esta ronda; cambia con cada "¡Otra vez!".
+    private(set) var starLevel = JumpGame.starLevels.randomElement()!
+    private(set) var caughtStar = false
 
     var isComplete: Bool { JumpWorld.all.allSatisfy { visited.contains($0.id) } }
 
@@ -76,12 +83,25 @@ struct JumpGame {
         Int((1 / world.gravity).rounded())
     }
 
+    static func reachesStar(_ world: JumpWorld, level: Double) -> Bool {
+        liftFraction(for: world) >= level
+    }
+
     mutating func land(on world: JumpWorld) {
         visited.insert(world.id)
     }
 
+    /// Se llama en lo más alto del salto. Devuelve true si atrapó la estrella por primera vez.
+    mutating func reachPeak(in world: JumpWorld) -> Bool {
+        guard !caughtStar, JumpGame.reachesStar(world, level: starLevel) else { return false }
+        caughtStar = true
+        return true
+    }
+
     mutating func reset() {
         visited = []
+        caughtStar = false
+        starLevel = JumpGame.starLevels.filter { $0 != starLevel }.randomElement()!
     }
 
     /// Autoprueba con asserts (solo DEBUG, se llama al arrancar la app).
@@ -110,16 +130,24 @@ struct JumpGame {
         assert(moonJump < ceiling && moonJump / earthJump > 5.8)
         assert(abs(marsJump / earthJump - 1 / 0.38) < 0.01 && moonJump / marsJump > 2)
 
+        // la estrella: cada altura la alcanzan solo los mundos esperados; Júpiter nunca
+        let reach = starLevels.map { level in Set(JumpWorld.all.filter { reachesStar($0, level: level) }.map(\.id)) }
+        assert(reach == [Set(["tierra", "marte", "luna"]), Set(["marte", "luna"]), Set(["luna"])])
+        assert(starLevels.allSatisfy { $0 < liftFraction(for: moon) })  // la estrella se dibuja bajo el techo
+
         var game = JumpGame()
-        assert(!game.isComplete)
-        game.land(on: earth)
-        game.land(on: earth)
-        game.land(on: moon)
-        game.land(on: mars)
-        assert(!game.isComplete && game.visited.count == 3)
+        assert(!game.isComplete && !game.caughtStar)
+        assert(game.reachPeak(in: jupiter) == false && !game.caughtStar)
         game.land(on: jupiter)
+        assert(game.reachPeak(in: moon) == true && game.caughtStar)
+        assert(game.reachPeak(in: moon) == false)                     // solo cuenta la primera vez
+        game.land(on: moon)
+        game.land(on: earth)
+        assert(!game.isComplete && game.visited.count == 3)
+        game.land(on: mars)
         assert(game.isComplete)
+        let oldLevel = game.starLevel
         game.reset()
-        assert(game.visited.isEmpty && !game.isComplete)
+        assert(game.visited.isEmpty && !game.isComplete && !game.caughtStar && game.starLevel != oldLevel)
     }
 }
